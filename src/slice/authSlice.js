@@ -25,11 +25,16 @@ export const login = createAsyncThunk('auth/login', async ({ username, password 
   }
 });
 
-export const checkAuth = createAsyncThunk('auth/checkAuth', async (_, { rejectWithValue }) => {
+export const checkAuth = createAsyncThunk('auth/checkAuth', async (_, { dispatch, rejectWithValue }) => {
+  dispatch(showLoading());
   try {
-    return await authApi.check();
-  } catch (error) {
-    return rejectWithValue(error);
+    const [apiRes, { session }] = await Promise.all([authApi.check(), adminAuthApi.check()]);
+    if (!session) return { success: false };
+    return apiRes;
+  } catch {
+    return rejectWithValue('驗證失敗');
+  } finally {
+    dispatch(hideLoading());
   }
 });
 
