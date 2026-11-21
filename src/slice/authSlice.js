@@ -1,11 +1,27 @@
-import { authApi } from '@/api';
+import { adminAuthApi, authApi } from '@/api';
 import { createAsyncThunk, createSlice, isAnyOf } from '@reduxjs/toolkit';
+import { hideLoading, showLoading } from './loadingSlice';
 
-export const login = createAsyncThunk('auth/login', async (submitData, { rejectWithValue }) => {
+export const login = createAsyncThunk('auth/login', async ({ username, password }, { dispatch, rejectWithValue }) => {
+  dispatch(showLoading());
   try {
-    return await authApi.login(submitData);
-  } catch (error) {
-    return rejectWithValue(error);
+    const [apiRes, supaRes] = await Promise.allSettled([
+      authApi.login({ username, password }),
+      adminAuthApi.login({ email: username, password }),
+    ]);
+    const apiOk = apiRes.status === 'fulfilled' && apiRes.value?.success;
+    const supaOk = supaRes.status === 'fulfilled';
+
+    if (apiOk && supaOk) return apiRes.value; // { success, token, expired }
+
+    // 只有 Supabase(adminAuthApi) 成功，把 Supabase 登出
+    if (supaOk) await adminAuthApi.logout();
+    // 只有 authApi 成功，token 還沒存進 cookie
+    return rejectWithValue('登入失敗');
+  } catch {
+    return rejectWithValue('登入失敗');
+  } finally {
+    dispatch(hideLoading());
   }
 });
 
