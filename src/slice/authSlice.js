@@ -33,11 +33,18 @@ export const checkAuth = createAsyncThunk('auth/checkAuth', async (_, { rejectWi
   }
 });
 
-export const logout = createAsyncThunk('auth/logout', async (_, { rejectWithValue }) => {
+export const logout = createAsyncThunk('auth/logout', async (_, { dispatch, rejectWithValue }) => {
+  dispatch(showLoading());
   try {
-    return await authApi.logout();
-  } catch (error) {
-    return rejectWithValue(error);
+    const [apiRes, supaRes] = await Promise.allSettled([authApi.logout(), adminAuthApi.logout()]);
+    if (apiRes.status === 'rejected' || supaRes.status === 'rejected') {
+      return rejectWithValue('登出失敗');
+    }
+    return apiRes.value;
+  } catch {
+    return rejectWithValue('登出失敗');
+  } finally {
+    dispatch(hideLoading());
   }
 });
 
