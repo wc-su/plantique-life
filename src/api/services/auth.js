@@ -1,10 +1,30 @@
-import adminClient from '../clients/adminClient';
+import adminClient, { supabaseAdmin } from '../clients/adminClient';
 import { supabaseGuest } from '../clients/guestClient';
 
 export const authApi = {
   login: data => adminClient.post('/admin/signin', data),
   check: () => adminClient.post('/api/user/check'),
   logout: () => adminClient.post('/logout'),
+};
+
+export const adminAuthApi = {
+  login: async ({ email, password }) => {
+    const { data, error } = await supabaseAdmin.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) throw error;
+    return data; // { user, session }
+  },
+  check: async () => {
+    const { data, error } = await supabaseAdmin.auth.getSession();
+    if (error) throw error;
+    return data; // { session }
+  },
+  logout: async () => {
+    const { error } = await supabaseAdmin.auth.signOut();
+    if (error) throw error;
+  },
 };
 
 export const guestAuthApi = {
