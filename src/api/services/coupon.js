@@ -66,6 +66,21 @@ export const adminCouponApi = {
     if (error) throw error;
     return data;
   },
+  updateCouponNext: async (id, { code, title, percent, due_date, is_enabled }) => {
+    const { data, error } = await supabaseAdmin
+      .from(COUPONS)
+      .update({ code, title, percent, due_date, is_enabled })
+      .eq('id', id)
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  },
+  deleteCouponNext: async id => {
+    const { data, error } = await supabaseAdmin.from(COUPONS).delete().eq('id', id).select().single();
+    if (error) throw error;
+    return data;
+  },
 
   getCoupons: page => adminClient.get(`${ADMIN_API_PATH}/coupons?page=${page}`),
 
