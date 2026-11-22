@@ -22,7 +22,7 @@ export const adminAuthApi = {
     return data; // { session }
   },
   logout: async () => {
-    const { error } = await supabaseAdmin.auth.signOut();
+    const { error } = await supabaseAdmin.auth.signOut({ scope: 'local' });
     if (error) throw error;
   },
 };
@@ -51,7 +51,7 @@ export const guestAuthApi = {
     return data; // { session }
   },
   logout: async () => {
-    const { error } = await supabaseGuest.auth.signOut();
+    const { error } = await supabaseGuest.auth.signOut({ scope: 'local' });
     if (error) throw error;
   },
 };
