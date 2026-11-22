@@ -38,6 +38,12 @@ export const checkAuth = createAsyncThunk('auth/checkAuth', async (_, { dispatch
   try {
     const [apiRes, { session }] = await Promise.all([authApi.check(), adminAuthApi.check()]);
     if (!session) return { success: false };
+
+    const isAdmin = await adminAuthApi.isAdmin();
+    if (!isAdmin) {
+      await adminAuthApi.logout();
+      return { success: false };
+    }
     return apiRes;
   } catch {
     return rejectWithValue('驗證失敗');
