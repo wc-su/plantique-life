@@ -57,6 +57,15 @@ export const adminCouponApi = {
     if (lastResult.error) throw lastResult.error;
     return toCouponsResult(lastResult, lastPage);
   },
+  createCouponNext: async ({ code, title, percent, due_date, is_enabled }) => {
+    const { data, error } = await supabaseAdmin
+      .from(COUPONS)
+      .insert({ code, title, percent, due_date, is_enabled })
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  },
 
   getCoupons: page => adminClient.get(`${ADMIN_API_PATH}/coupons?page=${page}`),
 
