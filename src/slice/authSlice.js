@@ -12,13 +12,21 @@ export const login = createAsyncThunk('auth/login', async ({ username, password 
     const apiOk = apiRes.status === 'fulfilled' && apiRes.value?.success;
     const supaOk = supaRes.status === 'fulfilled';
 
-    if (apiOk && supaOk) return apiRes.value; // { success, token, expired }
+    if (apiOk && supaOk) {
+      const isAdmin = await adminAuthApi.isAdmin();
+      if (isAdmin) return apiRes.value; // { success, token, expired }
+
+      await adminAuthApi.logout();
+      return rejectWithValue('沒有管理員權限');
+    }
 
     // 只有 Supabase(adminAuthApi) 成功，把 Supabase 登出
     if (supaOk) await adminAuthApi.logout();
-    // 只有 authApi 成功，token 還沒存進 cookie
+    // 只有 authApi 成功，token 還沒存進 cookie，不須做處理
     return rejectWithValue('登入失敗');
   } catch {
+    // 查詢身分失敗時，Supabase 已經是登入狀態，要登出
+    await adminAuthApi.logout().catch(() => {});
     return rejectWithValue('登入失敗');
   } finally {
     dispatch(hideLoading());

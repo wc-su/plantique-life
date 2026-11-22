@@ -21,6 +21,11 @@ export const adminAuthApi = {
     if (error) throw error;
     return data; // { session }
   },
+  isAdmin: async () => {
+    const { data, error } = await supabaseAdmin.rpc('is_admin');
+    if (error) throw error;
+    return data; // boolean
+  },
   logout: async () => {
     const { error } = await supabaseAdmin.auth.signOut({ scope: 'local' });
     if (error) throw error;
