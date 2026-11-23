@@ -1,6 +1,5 @@
-import adminClient, { supabaseAdmin } from '../clients/adminClient';
+import { supabaseAdmin } from '../clients/adminClient';
 import { supabaseGuest } from '../clients/guestClient';
-import { ADMIN_API_PATH } from '../core/constants';
 
 const COUPONS = 'coupons';
 const COUPONS_PER_PAGE = 10;
@@ -38,7 +37,7 @@ export const guestCouponApi = {
 };
 
 export const adminCouponApi = {
-  fetchCoupons: async (page = 1) => {
+  getCoupons: async (page = 1) => {
     const result = await queryCouponsPage(page);
     // 超過範圍：起點大於總筆數會回傳 PGRST103；剛好等於總筆數會回傳空陣列
     const isOutOfRange =
@@ -57,7 +56,7 @@ export const adminCouponApi = {
     if (lastResult.error) throw lastResult.error;
     return toCouponsResult(lastResult, lastPage);
   },
-  createCouponNext: async ({ code, title, percent, due_date, is_enabled }) => {
+  createCoupon: async ({ code, title, percent, due_date, is_enabled }) => {
     const { data, error } = await supabaseAdmin
       .from(COUPONS)
       .insert({ code, title, percent, due_date, is_enabled })
@@ -66,7 +65,7 @@ export const adminCouponApi = {
     if (error) throw error;
     return data;
   },
-  updateCouponNext: async (id, { code, title, percent, due_date, is_enabled }) => {
+  updateCoupon: async (id, { code, title, percent, due_date, is_enabled }) => {
     const { data, error } = await supabaseAdmin
       .from(COUPONS)
       .update({ code, title, percent, due_date, is_enabled })
@@ -76,17 +75,9 @@ export const adminCouponApi = {
     if (error) throw error;
     return data;
   },
-  deleteCouponNext: async id => {
+  deleteCoupon: async id => {
     const { data, error } = await supabaseAdmin.from(COUPONS).delete().eq('id', id).select().single();
     if (error) throw error;
     return data;
   },
-
-  getCoupons: page => adminClient.get(`${ADMIN_API_PATH}/coupons?page=${page}`),
-
-  createCoupon: data => adminClient.post(`${ADMIN_API_PATH}/coupon`, { data }),
-
-  updateCoupon: (id, data) => adminClient.put(`${ADMIN_API_PATH}/coupon/${id}`, { data }),
-
-  deleteCoupon: id => adminClient.delete(`${ADMIN_API_PATH}/coupon/${id}`),
 };

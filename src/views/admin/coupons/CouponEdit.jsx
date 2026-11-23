@@ -1,16 +1,14 @@
-import { useEffect, useRef } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
-import { useDispatch, useSelector } from 'react-redux';
-import { createCoupon, fetchCoupons, updateCoupon } from '../../../slice/coupon/adminCouponSlice';
-
 import clsx from 'clsx';
+import { useEffect, useRef } from 'react';
 import Dropdown from 'react-bootstrap/Dropdown';
-import Button from '../../../components/Button';
-import toast from 'react-hot-toast';
-import { Controller, useForm } from 'react-hook-form';
-
-// 套件
 import DatePicker from 'react-datepicker';
+import { Controller, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link, useNavigate, useParams } from 'react-router';
+
+import Button from '../../../components/Button';
+import { createCoupon, fetchCoupons, updateCoupon } from '../../../slice/coupon/adminCouponSlice';
 
 function CouponEdit() {
   const { id } = useParams();
@@ -34,9 +32,7 @@ function CouponEdit() {
     try {
       const payload = {
         ...data,
-        is_enabled: Number(data.is_enabled),
         percent: Number(data.percent),
-        due_date: data.due_date,
       };
 
       if (isUpdateMode) {
@@ -48,8 +44,8 @@ function CouponEdit() {
       }
 
       navigate('/admin/coupons');
-    } catch {
-      toast.error('操作失敗');
+    } catch (err) {
+      toast.error(err?.code === '23505' ? '優惠碼折扣碼重複' : '操作失敗');
     }
   };
 
@@ -149,11 +145,11 @@ function CouponEdit() {
               <Controller
                 name="is_enabled"
                 control={control}
-                rules={{ required: '請選擇優惠券狀態' }}
+                rules={{ validate: value => typeof value === 'boolean' || '請選擇優惠券狀態' }}
                 render={({ field: { onChange, value } }) => (
                   <Dropdown
                     className={clsx('checkout-dropdown', errors.is_enabled && 'zod-validated is-invalid')}
-                    onSelect={value => onChange(Number(value))}
+                    onSelect={value => onChange(value === '1')}
                   >
                     <Dropdown.Toggle
                       className={clsx(
@@ -164,7 +160,7 @@ function CouponEdit() {
                       )}
                       id={`${isUpdateMode ? 'update-' : 'new-'}coupon-status`}
                     >
-                      {value === undefined || value === null ? '請選擇狀態' : Number(value) === 1 ? '啟用' : '停用'}
+                      {value === undefined || value === null ? '請選擇狀態' : value ? '啟用' : '停用'}
                     </Dropdown.Toggle>
                     <Dropdown.Menu className="w-100">
                       <Dropdown.Item eventKey="1" as="button" type="button">
@@ -199,6 +195,8 @@ function CouponEdit() {
                     required: '請輸入折扣',
                     max: { value: 100, message: '折扣不能超過 100%' },
                     min: { value: 1, message: '折扣至少 1%' },
+                    valueAsNumber: true,
+                    validate: value => Number.isInteger(value) || '必須輸入整數',
                   })}
                 />
                 <span className="input-group-text bg-primary-100">%</span>
@@ -221,12 +219,12 @@ function CouponEdit() {
                 render={({ field: { onChange, value } }) => (
                   <DatePicker
                     id={`${isUpdateMode ? 'update-' : 'new-'}coupon-duetime`}
-                    // 將 timestamp 轉回 Date 物件供顯示
-                    selected={value ? new Date(value * 1000) : null}
-                    //選擇後將 Date 物件轉 timestamp 存入表單
+                    // 將時間字串轉回 Date 物件供顯示
+                    selected={value ? new Date(value) : null}
+                    // 選擇後將 Date 物件轉成 ISO 字串存入表單
                     onChange={date => {
                       if (date) {
-                        onChange(Math.floor(date.getTime() / 1000));
+                        onChange(date.toISOString());
                       }
                     }}
                     dateFormat="yyyy/MM/dd HH:mm:ss"
