@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 
 import { adminOrderApi } from '@/api';
 import Button from '@/components/Button';
+import { INVOICE, PAYMENT } from '@/const/guestConst';
 import { timestampToDate } from '@/utils/utils';
 
 function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow, fetchOrders, openConfirmModal }) {
@@ -390,7 +391,7 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
               </div>
             </div>
           </div>
-          {orderDetail.user.payment === '信用卡一次付清' &&
+          {orderDetail.user.payment === PAYMENT.CREDIT_CARD &&
             orderDetail.user?.cardLastFourNumber &&
             orderDetail.user?.cardExp && (
               <>
@@ -446,11 +447,11 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
                 </div>
               </div>
             </div>
-            {['雲端載具', '統一編號'].includes(orderDetail.user.invoice) && (
+            {[INVOICE.MOBILE_BARCODE, INVOICE.UBN].includes(orderDetail.user.invoice) && (
               <div className="col-6">
                 <div className="row">
                   <label htmlFor="mobileBarcodeOrUbn" className="col-4 col-form-label">
-                    {orderDetail.user.invoice === '雲端載具' ? '手機條碼' : '統一編號'}
+                    {orderDetail.user.invoice === INVOICE.MOBILE_BARCODE ? '手機條碼' : '統一編號'}
                   </label>
                   <div className="col-8">
                     <input
@@ -459,7 +460,9 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
                       className="form-control-plaintext"
                       id="mobileBarcodeOrUbn"
                       value={
-                        orderDetail.user.invoice === '雲端載具' ? orderDetail.user.mobileBarcode : orderDetail.user.ubn
+                        orderDetail.user.invoice === INVOICE.MOBILE_BARCODE
+                          ? orderDetail.user.mobileBarcode
+                          : orderDetail.user.ubn
                       }
                     />
                   </div>
