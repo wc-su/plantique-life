@@ -1,11 +1,12 @@
-import { adminOrderApi } from '@/api';
-import Button from '@/components/Button';
 import clsx from 'clsx';
 import { useEffect, useMemo, useState } from 'react';
 import Offcanvas from 'react-bootstrap/Offcanvas';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import toast from 'react-hot-toast';
-import OrderDatePicker from './OrderDatePicker';
+
+import { adminOrderApi } from '@/api';
+import Button from '@/components/Button';
+import { timestampToDate } from '@/utils/utils';
 
 function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow, fetchOrders, openConfirmModal }) {
   const [editable, setEditable] = useState(false);
@@ -20,14 +21,12 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
     defaultValues: {
       userName: '',
       userAddress: '',
-      createDate: null,
       isPaid: false,
     },
   });
 
   const userName = useWatch({ control, name: 'userName' });
   const userAddress = useWatch({ control, name: 'userAddress' });
-  const createDate = useWatch({ control, name: 'createDate' });
   const isPaid = useWatch({ control, name: 'isPaid' });
 
   // 關閉側邊欄
@@ -49,7 +48,6 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
         ...orderDetail,
         // 修改內容
         is_paid: isPaid,
-        create_at: createDate.getTime() / 1000,
         user: {
           ...orderDetail.user,
           name: userName,
@@ -79,7 +77,6 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
       reset({
         userName: orderDetail.user?.name || '',
         userAddress: orderDetail.user?.address || '',
-        createDate: orderDetail.create_at ? new Date(orderDetail.create_at * 1000) : null,
         isPaid: orderDetail.is_paid || false,
       });
     }
@@ -108,41 +105,25 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
         <section className="mb-10">
           <h2 className="fs-6 border-bottom pb-2 mb-3">訂單資訊</h2>
           <div className="row">
-            <div className="col-6">
-              <div className="row">
-                <label htmlFor="orderId" className="col-4 col-form-label text-nowrap">
-                  訂單編號
-                </label>
-                <div className="col-8">
-                  <input type="text" readOnly className="form-control-plaintext" id="orderId" value={orderDetail.id} />
-                </div>
-              </div>
+            <label htmlFor="orderId" className="col-2 col-form-label text-nowrap">
+              訂單編號
+            </label>
+            <div className="col-10">
+              <input type="text" readOnly className="form-control-plaintext" id="orderId" value={orderDetail.id} />
             </div>
-            <div className="col-6">
-              <div className="row">
-                <label htmlFor="orderDate" className="col-4 col-form-label text-nowrap">
-                  下單日期
-                </label>
-                <div className="col-8">
-                  <Controller
-                    control={control}
-                    rules={{ required: { value: true, message: '請選擇下單日期' } }}
-                    name="createDate"
-                    render={({ field }) => (
-                      <OrderDatePicker
-                        id="orderDate"
-                        selectsRange={false}
-                        date={field.value}
-                        setDate={field.onChange}
-                        disabled={!editable}
-                        includeTime={true}
-                        className={errors.createDate && 'is-invalid'}
-                      />
-                    )}
-                  />
-                  {errors.createDate && <div className="fs-sm text-danger mt-1">{errors.createDate.message}</div>}
-                </div>
-              </div>
+          </div>
+          <div className="row">
+            <label htmlFor="orderDate" className="col-2 col-form-label text-nowrap">
+              下單日期
+            </label>
+            <div className="col-10">
+              <input
+                type="text"
+                readOnly
+                className="form-control-plaintext"
+                id="orderDate"
+                value={timestampToDate(orderDetail.create_at)}
+              />
             </div>
           </div>
         </section>
