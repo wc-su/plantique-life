@@ -160,11 +160,11 @@ begin
   )
   returning * into v_result;
 
-  -- 品項快照：名稱、價格、原價、圖片用前端送來的，數量用資料庫裡的購物車
-  insert into public.order_items (order_id, product_id, title, price, origin_price, image_url, qty)
-  select v_result.id, ci.product_id, p.title, p.price, p.origin_price, p.image_url, ci.qty
+  -- 品項快照：名稱、分類、價格、原價、圖片用前端送來的，數量用資料庫裡的購物車
+  insert into public.order_items (order_id, product_id, title, category, price, origin_price, image_url, qty)
+  select v_result.id, ci.product_id, p.title, p.category, p.price, p.origin_price, p.image_url, ci.qty
   from public.cart_items as ci
-  join jsonb_to_recordset(p_products) as p(product_id text, title text, price integer, origin_price integer, image_url text)
+  join jsonb_to_recordset(p_products) as p(product_id text, title text, category text, price integer, origin_price integer, image_url text)
     on p.product_id = ci.product_id
   where ci.user_id = auth.uid();
 

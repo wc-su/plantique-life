@@ -392,6 +392,7 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
           return {
             product_id: item.product_id,
             title: product.title,
+            category: product.category,
             price: product.price,
             origin_price: product.origin_price,
             image_url: product.imageUrl,
