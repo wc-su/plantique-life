@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Offcanvas from 'react-bootstrap/Offcanvas';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import toast from 'react-hot-toast';
@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import { adminOrderApi } from '@/api';
 import Button from '@/components/Button';
 import { INVOICE, PAYMENT } from '@/const/guestConst';
-import { timestampToDate } from '@/utils/utils';
+import { toDateTime } from '@/utils/utils';
 
 function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow, fetchOrders, openConfirmModal }) {
   const [editable, setEditable] = useState(false);
@@ -46,38 +46,26 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
   const handleSaveOrder = async () => {
     try {
       await adminOrderApi.updateOrder(orderDetail.id, {
-        ...orderDetail,
         // 修改內容
         is_paid: isPaid,
-        user: {
-          ...orderDetail.user,
-          name: userName,
-          address: userAddress,
-        },
+        paid_at: isPaid ? (orderDetail.paid_at ?? new Date().toISOString()) : null,
+        recipient_name: userName,
+        recipient_address: userAddress,
       });
       toast.success('訂單資訊已儲存');
       handleOffcanvasClose(true); // 跳過檢查，因為已經儲存了
       await fetchOrders();
-    } catch (error) {
-      toast.error(error);
+    } catch {
+      toast.error('訂單修改失敗');
     }
   };
-
-  const couponInfo = useMemo(() => {
-    if (!orderDetail?.products) return null;
-    const products = Object.values(orderDetail.products);
-    const coupon = products[0]?.coupon;
-    if (!coupon) return null;
-    const discount = products.reduce((acc, product) => acc + (product.total - product.final_total), 0);
-    return { ...coupon, discount };
-  }, [orderDetail]);
 
   // 初始化表單
   useEffect(() => {
     if (orderDetailShow && orderDetail) {
       reset({
-        userName: orderDetail.user?.name || '',
-        userAddress: orderDetail.user?.address || '',
+        userName: orderDetail.recipient_name || '',
+        userAddress: orderDetail.recipient_address || '',
         isPaid: orderDetail.is_paid || false,
       });
     }
@@ -123,7 +111,7 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
                 readOnly
                 className="form-control-plaintext"
                 id="orderDate"
-                value={timestampToDate(orderDetail.create_at)}
+                value={toDateTime(orderDetail.created_at)}
               />
             </div>
           </div>
@@ -142,7 +130,7 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
                     readOnly
                     className="form-control-plaintext"
                     id="purchaserName"
-                    value={orderDetail.user.purchaserName}
+                    value={orderDetail.purchaser_name}
                   />
                 </div>
               </div>
@@ -158,7 +146,7 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
                     readOnly
                     className="form-control-plaintext"
                     id="purchaserPhone"
-                    value={orderDetail.user.purchaserPhone}
+                    value={orderDetail.purchaser_phone}
                   />
                 </div>
               </div>
@@ -174,7 +162,7 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
                 readOnly
                 className="form-control-plaintext"
                 id="purchaserEmail"
-                value={orderDetail.user.purchaserEmail}
+                value={orderDetail.purchaser_email}
               />
             </div>
           </div>
@@ -210,7 +198,7 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
                     readOnly
                     className="form-control-plaintext"
                     id="userTel"
-                    value={orderDetail.user.tel}
+                    value={orderDetail.recipient_phone}
                   />
                 </div>
               </div>
@@ -226,7 +214,7 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
                 readOnly
                 className="form-control-plaintext"
                 id="userEmail"
-                value={orderDetail.user.email}
+                value={orderDetail.recipient_email}
               />
             </div>
           </div>
@@ -254,45 +242,47 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
               <p className="col-2 text-neutral-400 text-center">數量</p>
               <p className="col-3 text-neutral-400 text-end">小計</p>
             </li>
-            {Object.values(orderDetail.products).map(item => (
+            {orderDetail.order_items.map(item => (
               <li key={item.id} className="row mb-3 align-items-center">
                 <div className="col-3 admin-orders-product-img">
-                  <img src={item.product.imageUrl} alt={item.product.title} className="w-100 h-100 object-fit-cover" />
+                  <img src={item.image_url} alt={item.title} className="w-100 h-100 object-fit-cover" />
                 </div>
                 <div className="col-4">
                   <span
-                    className={`fs-xs fs-lg-sm px-2 px-lg-3 py-1 ${item.product.category === '質感精選' ? 'text-primary bg-primary-100' : 'text-secondary bg-secondary-100'}`}
+                    className={`fs-xs fs-lg-sm px-2 px-lg-3 py-1 ${item.category === '質感精選' ? 'text-primary bg-primary-100' : 'text-secondary bg-secondary-100'}`}
                   >
-                    {item.product.category}
+                    {item.category}
                   </span>
-                  <p className="mt-1">{item.product.title}</p>
+                  <p className="mt-1">{item.title}</p>
                   <div className="d-flex align-items-end mt-1">
                     <span className="card-text fs-7 fs-lg-6 text-primary-700 fw-bold noto-serif-tc lh-sm">
-                      {`NT$${item.product.price.toLocaleString()}`}
+                      {`NT$${item.price.toLocaleString()}`}
                     </span>
-                    {item.product.origin_price && item.product.origin_price > item.product.price && (
+                    {item.origin_price && item.origin_price > item.price && (
                       <span className="card-text fs-sm text-neutral-400 noto-serif-tc text-decoration-line-through ms-xl-2 mt-2 mt-xl-0">
-                        {`$${item.product.origin_price.toLocaleString()}`}
+                        {`$${item.origin_price.toLocaleString()}`}
                       </span>
                     )}
                   </div>
                 </div>
                 <p className="col-2 text-center text-neutral-500 mb-1">x {item.qty}</p>
                 <p className="col-3 fs-7 noto-serif-tc fw-bold text-end text-primary-700 mb-1">
-                  NT${item.final_total.toLocaleString()}
+                  NT${(item.price * item.qty).toLocaleString()}
                 </p>
               </li>
             ))}
           </ul>
           <div className="d-flex align-items-center mb-2">
             <span className="text-neutral-400 text-nowrap">優惠券</span>
-            {couponInfo?.title && (
+            {orderDetail.coupon_title && (
               <span className="fs-xs fs-lg-sm px-2 px-lg-3 py-1 text-primary bg-primary-100 text-nowrap ms-2">
-                {couponInfo.title}
+                {orderDetail.coupon_title}
               </span>
             )}
             <span className="fs-8 noto-serif-tc fw-bold text-primary ms-auto">
-              {couponInfo?.discount ? `- NT$${couponInfo.discount.toLocaleString()}` : 'NT$0'}
+              {orderDetail.total > orderDetail.final_total
+                ? `- NT$${(orderDetail.total - orderDetail.final_total).toLocaleString()}`
+                : 'NT$0'}
             </span>
           </div>
           <div className="d-flex align-items-center mb-3">
@@ -310,7 +300,7 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
               readOnly
               className="form-control-plaintext fs-7 noto-serif-tc fw-bold text-end"
               id="orderAmount"
-              value={`NT$${orderDetail.total.toLocaleString()}`}
+              value={`NT$${orderDetail.final_total.toLocaleString()}`}
             />
           </div>
         </section>
@@ -326,7 +316,7 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
                 readOnly
                 className="form-control-plaintext"
                 id="deliveryMethod"
-                value={orderDetail.user.delivery}
+                value={orderDetail.delivery}
               />
             </div>
           </div>
@@ -342,7 +332,7 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
                     readOnly
                     className="form-control-plaintext"
                     id="paymentMethod"
-                    value={orderDetail.user.payment}
+                    value={orderDetail.payment}
                   />
                 </div>
               </div>
@@ -391,42 +381,30 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
               </div>
             </div>
           </div>
-          {orderDetail.user.payment === PAYMENT.CREDIT_CARD &&
-            orderDetail.user?.cardLastFourNumber &&
-            orderDetail.user?.cardExp && (
-              <>
-                <div className="row mb-1">
-                  <div className="col-6">
-                    <div className="row">
-                      <div className="col-4">
-                        <p className="py-2">信用卡卡號</p>
-                      </div>
-                      <div className="col-8 d-flex">
-                        {orderDetail.user?.cardBrand && orderDetail.user.cardBrand !== 'Unknown' && (
-                          <span className="align-self-center fs-xs fw-bold text-primary-700 bg-primary-100 px-2 py-1">
-                            {orderDetail.user.cardBrand}
-                          </span>
-                        )}
-                        <p className="fw-normal py-2 ms-2">
-                          <span className="align-middle me-1">****</span>
-                          {orderDetail.user.cardLastFourNumber}
-                        </p>
-                      </div>
+          {orderDetail.payment === PAYMENT.CREDIT_CARD && orderDetail.card_last_four && (
+            <>
+              <div className="row mb-1">
+                <div className="col-6">
+                  <div className="row">
+                    <div className="col-4">
+                      <p className="py-2">信用卡卡號</p>
                     </div>
-                  </div>
-                  <div className="col-6">
-                    <div className="row">
-                      <div className="col-4">
-                        <p className="py-2">卡片有效期限</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="fw-normal py-2">{orderDetail.user.cardExp}</p>
-                      </div>
+                    <div className="col-8 d-flex">
+                      {orderDetail.card_brand && (
+                        <span className="align-self-center fs-xs fw-bold text-primary-700 bg-primary-100 px-2 py-1">
+                          {orderDetail.card_brand}
+                        </span>
+                      )}
+                      <p className="fw-normal py-2 ms-2">
+                        <span className="align-middle me-1">****</span>
+                        {orderDetail.card_last_four}
+                      </p>
                     </div>
                   </div>
                 </div>
-              </>
-            )}
+              </div>
+            </>
+          )}
         </section>
         <section className="mb-10">
           <h2 className="fs-6 border-bottom pb-2 mb-3">發票類型</h2>
@@ -442,16 +420,16 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
                     readOnly
                     className="form-control-plaintext"
                     id="invoiceMethod"
-                    value={orderDetail.user.invoice}
+                    value={orderDetail.invoice}
                   />
                 </div>
               </div>
             </div>
-            {[INVOICE.MOBILE_BARCODE, INVOICE.UBN].includes(orderDetail.user.invoice) && (
+            {[INVOICE.MOBILE_BARCODE, INVOICE.UBN].includes(orderDetail.invoice) && (
               <div className="col-6">
                 <div className="row">
                   <label htmlFor="mobileBarcodeOrUbn" className="col-4 col-form-label">
-                    {orderDetail.user.invoice === INVOICE.MOBILE_BARCODE ? '手機條碼' : '統一編號'}
+                    {orderDetail.invoice === INVOICE.MOBILE_BARCODE ? '手機條碼' : '統一編號'}
                   </label>
                   <div className="col-8">
                     <input
@@ -460,9 +438,7 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
                       className="form-control-plaintext"
                       id="mobileBarcodeOrUbn"
                       value={
-                        orderDetail.user.invoice === INVOICE.MOBILE_BARCODE
-                          ? orderDetail.user.mobileBarcode
-                          : orderDetail.user.ubn
+                        orderDetail.invoice === INVOICE.MOBILE_BARCODE ? orderDetail.mobile_barcode : orderDetail.ubn
                       }
                     />
                   </div>
@@ -481,7 +457,7 @@ function OrderDetailOffcanvas({ orderDetail, orderDetailShow, setOrderDetailShow
             readOnly
             className="form-control-plaintext"
             id="orderMessage"
-            value={orderDetail.message}
+            value={orderDetail.message ?? ''}
           />
         </section>
       </Offcanvas.Body>

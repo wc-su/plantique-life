@@ -1,7 +1,7 @@
 import { adminOrderApi } from '@/api';
 import Button from '@/components/Button';
 import Pagination from '@/components/Pagination';
-import { timestampToDate } from '@/utils/utils';
+import { toDateTime } from '@/utils/utils';
 import clsx from 'clsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Dropdown from 'react-bootstrap/Dropdown';
@@ -89,8 +89,8 @@ function Orders() {
             { replace: true },
           );
         }
-      } catch (error) {
-        toast.error(error);
+      } catch {
+        toast.error('訂單讀取失敗');
       }
     },
     [setSearchParams],
@@ -101,8 +101,8 @@ function Orders() {
       await adminOrderApi.deleteOrder(orderId);
       toast.success(`訂單 ${orderId} 已刪除`);
       await fetchOrders(pagination.current_page);
-    } catch (error) {
-      toast.error(error);
+    } catch {
+      toast.error('訂單刪除失敗');
     }
   };
 
@@ -117,8 +117,8 @@ function Orders() {
       await adminOrderApi.deleteOrders();
       toast.success('所有訂單已刪除');
       await fetchOrders(1);
-    } catch (error) {
-      toast.error(error);
+    } catch {
+      toast.error('訂單刪除失敗');
     }
   };
 
@@ -242,9 +242,9 @@ function Orders() {
                 orders.map(order => (
                   <tr key={order.id} className="fs-sm">
                     <td>{order.id}</td>
-                    <td>{order.user.purchaserName}</td>
-                    <td>{order.user.purchaserEmail}</td>
-                    <td className="text-end">{`NT$${order.total.toLocaleString()}`}</td>
+                    <td>{order.purchaser_name}</td>
+                    <td>{order.purchaser_email}</td>
+                    <td className="text-end">{`NT$${order.final_total.toLocaleString()}`}</td>
                     <td className="text-center">
                       {
                         <span
@@ -257,7 +257,7 @@ function Orders() {
                         </span>
                       }
                     </td>
-                    <td>{timestampToDate(order.create_at)}</td>
+                    <td>{toDateTime(order.created_at)}</td>
                     <td className="d-flex justify-content-center gap-2 py-5">
                       <Button
                         type="button"
