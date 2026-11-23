@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
+import { toDateTime } from '@/utils/utils';
 import Dropdown from 'react-bootstrap/Dropdown';
 import Modal from 'react-bootstrap/Modal';
 import toast from 'react-hot-toast';
@@ -101,7 +102,7 @@ function Coupons() {
                   </td>
                   <td className="fs-6 text-primary-700 noto-serif-tc fw-bold">{coupon.percent} %</td>
                   <td>
-                    <p>{new Date(coupon.due_date).toLocaleString()}</p>
+                    <p>{toDateTime(coupon.due_date)}</p>
                   </td>
                   <td>
                     <Dropdown className="checkout-dropdown" onSelect={eventKey => handleStatusChange(coupon, eventKey)}>
