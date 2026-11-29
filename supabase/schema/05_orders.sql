@@ -59,15 +59,29 @@ alter table public.orders enable row level security;
 
 -- 授權 authenticated 角色查詢訂單，哪幾列由下面的 RLS policy 決定
 -- 不給 insert：建立訂單只能透過 create_order，訂單內容和清空購物車在同一個 transaction 完成
--- 不給 update、delete：一般會員不能自己改付款狀態或刪除訂單；付款透過 pay_order
--- 後台需要修改、刪除時，再 grant 並加上 is_admin() 的 policy
+-- update、delete 開放給 authenticated，但只有管理員有對應的 policy：一般會員改不到付款狀態、也刪不掉訂單；付款需透過 pay_order
 -- 訪客 anon 不能查訂單
 grant select on public.orders to authenticated;
+-- 只開放後台會改的欄位
+grant update (recipient_name, recipient_address, is_paid, paid_at) on public.orders to authenticated;
+-- 刪除訂單：只有管理員；order_items 由外鍵的 on delete cascade 一起刪除
+grant delete on public.orders to authenticated;
 
 -- SELECT: 一般會員看到自己的訂單，管理員看到全部
 create policy "orders_select_own_or_admin"
 on public.orders for select
 using (auth.uid() = user_id or public.is_admin());
+
+-- UPDATE: 只有管理員能修改訂單
+create policy "orders_update_admin"
+on public.orders for update
+using (public.is_admin())
+with check (public.is_admin());
+
+-- DELETE: 只有管理員能刪除訂單
+create policy "orders_delete_admin"
+on public.orders for delete
+using (public.is_admin());
 
 -- 依會員查訂單（前台訂單列表、RLS 的 auth.uid() = user_id）會用到 user_id
 create index orders_user_id_idx on public.orders (user_id);
@@ -160,11 +174,11 @@ begin
   )
   returning * into v_result;
 
-  -- 品項快照：名稱、價格、原價、圖片用前端送來的，數量用資料庫裡的購物車
-  insert into public.order_items (order_id, product_id, title, price, origin_price, image_url, qty)
-  select v_result.id, ci.product_id, p.title, p.price, p.origin_price, p.image_url, ci.qty
+  -- 品項快照：名稱、分類、價格、原價、圖片用前端送來的，數量用資料庫裡的購物車
+  insert into public.order_items (order_id, product_id, title, category, price, origin_price, image_url, qty)
+  select v_result.id, ci.product_id, p.title, p.category, p.price, p.origin_price, p.image_url, ci.qty
   from public.cart_items as ci
-  join jsonb_to_recordset(p_products) as p(product_id text, title text, price integer, origin_price integer, image_url text)
+  join jsonb_to_recordset(p_products) as p(product_id text, title text, category text, price integer, origin_price integer, image_url text)
     on p.product_id = ci.product_id
   where ci.user_id = auth.uid();
 

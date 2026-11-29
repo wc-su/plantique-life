@@ -1,27 +1,69 @@
-import { authApi } from '@/api';
+import { adminAuthApi, authApi } from '@/api';
 import { createAsyncThunk, createSlice, isAnyOf } from '@reduxjs/toolkit';
+import { hideLoading, showLoading } from './loadingSlice';
 
-export const login = createAsyncThunk('auth/login', async (submitData, { rejectWithValue }) => {
+export const login = createAsyncThunk('auth/login', async ({ username, password }, { dispatch, rejectWithValue }) => {
+  dispatch(showLoading());
   try {
-    return await authApi.login(submitData);
-  } catch (error) {
-    return rejectWithValue(error);
+    const [apiRes, supaRes] = await Promise.allSettled([
+      authApi.login({ username, password }),
+      adminAuthApi.login({ email: username, password }),
+    ]);
+    const apiOk = apiRes.status === 'fulfilled' && apiRes.value?.success;
+    const supaOk = supaRes.status === 'fulfilled';
+
+    if (apiOk && supaOk) {
+      const isAdmin = await adminAuthApi.isAdmin();
+      if (isAdmin) return apiRes.value; // { success, token, expired }
+
+      await adminAuthApi.logout();
+      return rejectWithValue('沒有管理員權限');
+    }
+
+    // 只有 Supabase(adminAuthApi) 成功，把 Supabase 登出
+    if (supaOk) await adminAuthApi.logout();
+    // 只有 authApi 成功，token 還沒存進 cookie，不須做處理
+    return rejectWithValue('登入失敗');
+  } catch {
+    // 查詢身分失敗時，Supabase 已經是登入狀態，要登出
+    await adminAuthApi.logout().catch(() => {});
+    return rejectWithValue('登入失敗');
+  } finally {
+    dispatch(hideLoading());
   }
 });
 
-export const checkAuth = createAsyncThunk('auth/checkAuth', async (_, { rejectWithValue }) => {
+export const checkAuth = createAsyncThunk('auth/checkAuth', async (_, { dispatch, rejectWithValue }) => {
+  dispatch(showLoading());
   try {
-    return await authApi.check();
-  } catch (error) {
-    return rejectWithValue(error);
+    const [apiRes, { session }] = await Promise.all([authApi.check(), adminAuthApi.check()]);
+    if (!session) return { success: false };
+
+    const isAdmin = await adminAuthApi.isAdmin();
+    if (!isAdmin) {
+      await adminAuthApi.logout();
+      return { success: false };
+    }
+    return apiRes;
+  } catch {
+    return rejectWithValue('驗證失敗');
+  } finally {
+    dispatch(hideLoading());
   }
 });
 
-export const logout = createAsyncThunk('auth/logout', async (_, { rejectWithValue }) => {
+export const logout = createAsyncThunk('auth/logout', async (_, { dispatch, rejectWithValue }) => {
+  dispatch(showLoading());
   try {
-    return await authApi.logout();
-  } catch (error) {
-    return rejectWithValue(error);
+    const [apiRes, supaRes] = await Promise.allSettled([authApi.logout(), adminAuthApi.logout()]);
+    if (apiRes.status === 'rejected' || supaRes.status === 'rejected') {
+      return rejectWithValue('登出失敗');
+    }
+    return apiRes.value;
+  } catch {
+    return rejectWithValue('登出失敗');
+  } finally {
+    dispatch(hideLoading());
   }
 });
 

@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
+import { toDateTime } from '@/utils/utils';
 import Dropdown from 'react-bootstrap/Dropdown';
 import Modal from 'react-bootstrap/Modal';
-import Button from '../../../components/Button';
-import { useDispatch, useSelector } from 'react-redux';
-import { deleteCoupon, fetchCoupons, updateCoupon } from '../../../slice/coupon/adminCouponSlice';
-import Pagination from '../../../components/Pagination';
 import toast from 'react-hot-toast';
+import { useDispatch, useSelector } from 'react-redux';
+import Button from '../../../components/Button';
+import Pagination from '../../../components/Pagination';
+import { deleteCoupon, fetchCoupons, updateCoupon } from '../../../slice/coupon/adminCouponSlice';
 
 function Coupons() {
   const dispatch = useDispatch();
@@ -41,19 +42,11 @@ function Coupons() {
   };
 
   const handleStatusChange = async (coupon, eventKey) => {
-    const newState = parseInt(eventKey, 10);
+    const newState = eventKey === '1';
     if (coupon.is_enabled === newState) return;
 
     try {
-      await dispatch(
-        updateCoupon({
-          id: coupon.id,
-          data: {
-            ...coupon,
-            is_enabled: newState,
-          },
-        }),
-      ).unwrap();
+      await dispatch(updateCoupon({ id: coupon.id, data: { is_enabled: newState } })).unwrap();
       dispatch(fetchCoupons({ page }));
       toast.success('修改成功');
     } catch {
@@ -109,7 +102,7 @@ function Coupons() {
                   </td>
                   <td className="fs-6 text-primary-700 noto-serif-tc fw-bold">{coupon.percent} %</td>
                   <td>
-                    <p>{new Date(coupon.due_date * 1000).toLocaleString()}</p>
+                    <p>{toDateTime(coupon.due_date)}</p>
                   </td>
                   <td>
                     <Dropdown className="checkout-dropdown" onSelect={eventKey => handleStatusChange(coupon, eventKey)}>

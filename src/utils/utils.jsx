@@ -8,6 +8,15 @@ export function timestampToDate(timestamp) {
   return datetimeArr.join('/');
 }
 
+// 時間字串轉成 yyyy/MM/dd HH:mm:ss
+export function toDateTime(value) {
+  const date = new Date(value);
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())].join('/');
+  const hms = [date.getHours(), date.getMinutes(), date.getSeconds()].map(pad).join(':');
+  return `${ymd} ${hms}`;
+}
+
 export function clamp(value, min, max) {
   if (value < min) return min;
 
