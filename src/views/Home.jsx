@@ -361,12 +361,13 @@ export default function Home() {
                     slidesPerView: 'auto',
                     spaceBetween: 12,
                     freeMode: true,
-                    navigation: false,
+                    navigation: { enabled: false },
                   },
                   768: {
                     slidesPerView: 4,
                     spaceBetween: 24,
                     freeMode: false,
+                    navigation: { enabled: true },
                   },
                 }}
                 className="productSwiper"
