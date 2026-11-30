@@ -36,6 +36,7 @@ function Register({ onSwitchToLogin }) {
       passwordConfirm: '',
       receiveNews: false,
     },
+    criteriaMode: 'all',
   });
 
   const onSubmit = async data => {
@@ -65,6 +66,8 @@ function Register({ onSwitchToLogin }) {
       setErrorMessage(error.message);
     }
   };
+
+  const passwordErrors = Object.values(errors.password?.types ?? {});
 
   return (
     <form id="register-form" onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -163,9 +166,10 @@ function Register({ onSwitchToLogin }) {
                       密碼提示：
                       <ul className="d-flex flex-column gap-1 ps-6 mt-2">
                         <li>包含 6 ~ 16 個字元</li>
-                        <li>至少要有英文大小寫字母或數字</li>
-                        <li>建議加入特殊符號，以提升密碼強度</li>
+                        <li>須包含大寫字母、小寫字母和數字</li>
+                        <li>不可包含空白</li>
                         <li>密碼不可與帳號相同</li>
+                        <li>建議加入特殊符號，以提升密碼強度</li>
                         <li>不建議使用連續字元或常見密碼</li>
                       </ul>
                     </Tooltip>
@@ -186,8 +190,13 @@ function Register({ onSwitchToLogin }) {
                   required: '密碼是必填欄位',
                   minLength: { value: 6, message: '密碼至少6個字元' },
                   maxLength: { value: 16, message: '密碼最多16個字元' },
-                  pattern: { value: /^(?=.*[a-zA-Z0-9])\S{6,16}$/, message: '密碼須包含至少一個英文字母或數字' },
-                  validate: value => value !== getValues('email') || '密碼不可與帳號相同',
+                  pattern: { value: /^\S*$/, message: '密碼不可包含空白' },
+                  validate: {
+                    notEmail: value => !value || value !== getValues('email') || '密碼不可與帳號相同',
+                    hasUpper: value => !value || /[A-Z]/.test(value) || '至少包含1個大寫字母',
+                    hasLower: value => !value || /[a-z]/.test(value) || '至少包含1個小寫字母',
+                    hasDigit: value => !value || /\d/.test(value) || '至少包含1位數字',
+                  },
                   onChange: () => {
                     if (getValues('passwordConfirm')) {
                       trigger('passwordConfirm');
@@ -195,7 +204,18 @@ function Register({ onSwitchToLogin }) {
                   },
                 })}
               />
-              <p className="fs-xs fs-lg-sm text-danger mt-1">{errors.password?.message}</p>
+              {passwordErrors.length === 1 && (
+                <p className="fs-xs fs-lg-sm text-danger mt-1">{errors.password.message}</p>
+              )}
+              {passwordErrors.length > 1 && (
+                <ul className="ps-5">
+                  {passwordErrors.map(msg => (
+                    <li key={msg} className="fs-xs fs-lg-sm text-danger mt-1">
+                      {msg}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
           <div className="row g-3 align-items-center mb-4">
