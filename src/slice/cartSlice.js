@@ -183,25 +183,6 @@ export const deleteAndRefetchCarts = createAsyncThunk(
     }
   },
 );
-// 刪除購物車全部產品
-export const deleteCarts = createAsyncThunk(
-  'cart/deleteCarts',
-  async (preventGlobalLoading, { dispatch, getState, rejectWithValue }) => {
-    // 取得 user 資訊
-    const userId = getState().guestAuth.user?.id;
-    if (!userId) return rejectWithValue({ code: 'NO_USER', message: getCartErrorMessage('NO_USER') });
-
-    if (!preventGlobalLoading) dispatch(showLoading());
-    try {
-      const response = await cartApi.deleteCarts({ userId });
-      return response;
-    } catch (error) {
-      return rejectWithValue(toCartError(error));
-    } finally {
-      if (!preventGlobalLoading) dispatch(hideLoading());
-    }
-  },
-);
 
 /**
  * 登入/註冊後，購物車資料從 localStorage 改到後端儲存
@@ -350,40 +331,25 @@ const cartSlice = createSlice({
         state.loadingItems[cartId] = 'deleting';
         state.error = null;
       })
-      // deleteCarts
-      .addCase(deleteCarts.fulfilled, state => {
-        state.isLoading = false;
-        state.carts = [];
-        state.total = 0;
-        state.coupon = null;
-        state.isCouponExpired = false;
-        state.loadingItems = {};
-      })
       .addMatcher(isAnyOf(addToCarts.fulfilled, addAndRefetchCarts.fulfilled), state => {
         if (!state.isMigrating) {
           state.isLoading = false;
         }
       })
-      // 全域 loading 開始 (fetchCarts, addToCarts, addAndRefetchCarts, deleteCarts)
-      .addMatcher(
-        isAnyOf(fetchCarts.pending, addToCarts.pending, addAndRefetchCarts.pending, deleteCarts.pending),
-        state => {
-          if (!state.isMigrating) {
-            state.isLoading = true;
-          }
-          state.error = null;
-        },
-      )
+      // 全域 loading 開始 (fetchCarts, addToCarts, addAndRefetchCarts)
+      .addMatcher(isAnyOf(fetchCarts.pending, addToCarts.pending, addAndRefetchCarts.pending), state => {
+        if (!state.isMigrating) {
+          state.isLoading = true;
+        }
+        state.error = null;
+      })
       // 全域操作失敗，清除全域 loading 狀態並記錄錯誤
-      .addMatcher(
-        isAnyOf(fetchCarts.rejected, addToCarts.rejected, addAndRefetchCarts.rejected, deleteCarts.rejected),
-        (state, action) => {
-          if (!state.isMigrating) {
-            state.isLoading = false;
-          }
-          state.error = action.payload;
-        },
-      )
+      .addMatcher(isAnyOf(fetchCarts.rejected, addToCarts.rejected, addAndRefetchCarts.rejected), (state, action) => {
+        if (!state.isMigrating) {
+          state.isLoading = false;
+        }
+        state.error = action.payload;
+      })
       // 單項操作完成，清除該項目的 loading 狀態
       .addMatcher(isAnyOf(updateAndRefetchCarts.fulfilled, deleteAndRefetchCarts.fulfilled), (state, action) => {
         const cartId = action.meta.arg.id;
