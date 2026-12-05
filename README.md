@@ -1,17 +1,37 @@
 # PLANTIQUE LIFE
 
-## Node.js 版本
+## 專案簡介
+
+## 技術
+
+## 個人負責範圍
+
+## Supabase 設計
+
+### 資料表與 RLS
+
+### 已知限制
+
+### 遷移紀錄
+
+## 本機執行
+
+### Node.js 版本
 
 - 專案的 Node.js 版本需為 v20.19.4 以上
 - 查看自己版本指令：`node -v`
 
-## Clone 專案
+### Clone 專案
 
 ```sh
-git clone https://github.com/kira134679/plantique-life.git
+git clone https://github.com/wc-su/plantique-life.git
 ```
 
-## 建立開發環境
+### 環境變數
+
+### 建立資料庫
+
+### Supabase 設定
 
 ### 安裝套件
 
@@ -26,20 +46,22 @@ npm run dev
 ```
 
 若沒有自動開啟瀏覽器，可嘗試手動在瀏覽器上輸入
-`http://localhost:5173/<專案名稱>/pages/index.html`
+`http://localhost:5173/<專案名稱>/`
 
-## 安裝擴充功能
+## 開發
 
-### 必須安裝
+### 安裝擴充功能
+
+#### 必須安裝
 
 - [EditorConfig for VS Code](https://marketplace.visualstudio.com/items?itemName=EditorConfig.EditorConfig)
 - [Prettier - Code formatter](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode)
 
-### 建議安裝
+#### 建議安裝
 
 - [Bootstrap IntelliSense](https://marketplace.visualstudio.com/items?itemName=hossaini.bootstrap-intellisense)
 
-## 資料夾結構
+### 資料夾結構
 
 ```
 plantique-life/
