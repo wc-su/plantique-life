@@ -15,6 +15,12 @@
 
 ## 技術
 
+- 核心：React 19、Vite 7、React Router v7、Redux Toolkit
+- 表單：react-hook-form + zod
+- 樣式：Bootstrap 5、react-bootstrap、SCSS
+- 資料：Supabase（會員、購物車、訂單、優惠券）、axios（商品）
+- 開發與部署：ESLint、Prettier、husky、GitHub Actions → GitHub Pages
+
 ## 個人負責範圍
 
 ## Supabase 設計
@@ -56,8 +62,10 @@ npm install
 npm run dev
 ```
 
+其他指令見 `package.json` 的 `scripts`。
+
 若沒有自動開啟瀏覽器，可嘗試手動在瀏覽器上輸入
-`http://localhost:5173/<專案名稱>/`
+`http://localhost:5173/plantique-life/`
 
 ## 開發
 
@@ -76,23 +84,20 @@ npm run dev
 
 ```
 plantique-life/
-├── assets
-|  ├── images          // 圖片放置處
-|  ├── js              // JS 放置處，每個頁面獨立一個 JS
-|  └── scss            // SCSS 的樣式放置處，每個頁面獨立一個 scss
-|     ├── base
-|     ├── components
-|     ├── layout
-|     └── utils
-├── components         // 元件放置處
-├── docs
-├── layout             // ejs 模板放置處
-├── package-lock.json
-├── package.json
-├── pages              // 頁面放置處
-└── vite.config.js
+├── src/
+|  ├── api/            // clients：axios 和 Supabase 的連線；services：各功能的 API
+|  ├── assets/         // 圖片、SCSS
+|  ├── components/     // 共用元件
+|  ├── const/          // 常數
+|  ├── hook/           // 自訂 hook（例如訪客購物車登入後合併）
+|  ├── layout/         // 前台 Navbar、Footer，後台版面
+|  ├── middleware/     // Redux middleware（訪客購物車存進 localStorage）
+|  ├── router/         // 路由設定
+|  ├── slice/          // Redux slice
+|  ├── store/          // Redux store
+|  ├── utils/          // 共用函式（錯誤訊息、日期格式等）
+|  └── views/          // 頁面（前台、member、shopping-cart、後台 admin）
+├── supabase/schema/   // 資料表、RLS、函式的 SQL，依檔名順序執行
+├── docs/              // README 用的截圖、團隊文件
+└── .github/workflows/ // CI、自動部署
 ```
-
-### 注意事項
-
-- 已將 pages 資料夾內的 index.html 預設為首頁，建議不要任意修改 index.html 的檔案名稱
