@@ -33,16 +33,18 @@
 
 ## 本機執行
 
-### Node.js 版本
-
-- 專案的 Node.js 版本需為 v20.19.4 以上
-- 查看自己版本指令：`node -v`
-
 ### Clone 專案
 
 ```sh
 git clone https://github.com/wc-su/plantique-life.git
+cd plantique-life
 ```
+
+### Node.js 版本
+
+- 專案的 Node.js 版本需為 v20.19.4 以上
+- 查看自己版本指令：`node -v`
+- 有安裝 nvm 的話，在專案資料夾執行 `nvm use` 即可切換到指定版本（版本記錄在 `.nvmrc`，若沒安裝這個版本，可執行 `nvm install`）
 
 ### 環境變數
 
