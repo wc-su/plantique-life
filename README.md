@@ -116,6 +116,30 @@ VITE_SUPABASE_ANON_KEY=你的 anon key
 
 ### 建立資料庫
 
+接自己的 Supabase 時，需要先建立資料表：
+
+1. 依檔名順序執行 SQL
+
+   在新的 Supabase 專案中，打開 Dashboard 的 SQL Editor，依序貼上 `supabase/schema/01_` ~ `06_` 的內容並執行。後面的檔案會用到前面建立的資料表和函式，順序不能調換；RLS 也會在執行時一併開啟。
+
+2. 註冊帳號，再改成管理員
+
+   先在前台註冊一個帳號，再到 SQL Editor 執行以下 SQL，把這個帳號改成管理員。`profiles` 有 trigger 會擋下非管理員修改角色，所以要在交易裡暫時關掉：
+
+   ```sql
+   begin;
+   alter table public.profiles disable trigger before_profile_update;
+   update public.profiles
+   set role = 'admin'
+   where id = (select id from auth.users where email = '你的 email');
+   alter table public.profiles enable trigger before_profile_update;
+   commit;
+   ```
+
+3. 準備課程 API 的帳號
+
+   後台登入時會同時登入課程 API，所以還需要六角學院課程 API 的帳號（和 Supabase 管理員使用同一組 email、密碼），並把 `VITE_API_PATH` 改成自己的 API path。
+
 ### Supabase 設定
 
 ### 安裝套件
