@@ -95,6 +95,25 @@ cd plantique-life
 
 ### 環境變數
 
+`.env` 已經在 repo 裡，clone 下來就能直接執行。主要的變數：
+
+| 變數                                          | 說明                                       |
+| --------------------------------------------- | ------------------------------------------ |
+| `VITE_SUPABASE_URL`、`VITE_SUPABASE_ANON_KEY` | Supabase 專案的網址和 anon key             |
+| `VITE_BASE_URL`、`VITE_API_PATH`              | 課程 API 的網址和 API path（商品資料）     |
+| `VITE_REPO`                                   | 部署的路徑，對應 GitHub Pages 的 repo 名稱 |
+
+其他變數（網頁標題、分享預覽圖等）只影響 `index.html` 的網頁標題和 meta 標籤。
+
+要接自己的 Supabase 時，在根目錄新增 `.env.local`，只寫要覆寫的變數：
+
+```sh
+VITE_SUPABASE_URL=你的 Supabase 專案網址
+VITE_SUPABASE_ANON_KEY=你的 anon key
+```
+
+值在 Supabase Dashboard 的 Project Settings 取得：Data API 的網址（只取到 `.supabase.co`，不含後面的 `/rest/v1/`）、API Keys 的 anon key。anon key 會出現在前端，安全靠 RLS 保護；`service_role` key 會略過 RLS，不能放進前端或 commit。
+
 ### 建立資料庫
 
 ### Supabase 設定
