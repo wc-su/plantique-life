@@ -142,6 +142,22 @@ VITE_SUPABASE_ANON_KEY=你的 anon key
 
 ### Supabase 設定
 
+Dashboard 的設定不在 SQL 程式碼中，接自己的 Supabase 時要手動調整：
+
+1. 密碼規則
+
+   在 Dashboard 的 Authentication → Sign In / Providers → Email，設定：
+   - Minimum password length 確認為 6（最短 6 個字元）
+   - Password Requirements 選「Lowercase, uppercase letters and digits」（大小寫字母和數字都要有）
+
+   這個規則和前台註冊、後台登入的驗證規則一致；Supabase 預設只檢查長度，沒有調整的話，繞過前端直接呼叫 API 就能用弱密碼註冊。
+
+2. 關閉 Confirm email
+
+   同樣在 Sign In / Providers，將 Confirm email 關閉（註冊後直接登入，省略收驗證信的步驟）。
+
+   為什麼關閉：Supabase 內建的寄信服務限制很多（寄送數量少，只適合測試），開啟後使用者可能收不到驗證信、無法登入。若要正式上線，要開啟並設定自己的 SMTP（寄信伺服器）。
+
 ### 安裝套件
 
 ```sh
