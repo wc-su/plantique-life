@@ -1,4 +1,4 @@
-# PLANTIQUE LIFE
+# 植感生活 PLANTIQUE LIFE
 
 ## 專案簡介
 
@@ -72,7 +72,7 @@
 - **免費方案閒置會暫停**：Supabase 免費專案一週沒有使用會自動暫停，暫停期間 Demo 無法登入、讀不到購物車和訂單。
 - **後台只有桌機版面**：後台沒有做 RWD，表格和側邊面板在手機上會擠在一起，建議使用桌機瀏覽；前台有支援手機。
 
-### 遷移紀錄
+### 遇到的問題
 
 - **讀取、修改、刪除被 RLS 擋下時不會報錯**：只會回傳空陣列，看不出是沒有資料還是被擋下。修改、刪除時加上 `.select()`，確認實際調整的資料。
 - **只靠 RLS，管理員在前台會看到別人的訂單**：訂單的 policy 讓管理員可以看到全部資料。管理員帳號在查詢前台「我的訂單」時，如果只靠 RLS 過濾，會拿到所有會員的訂單。所以前台查詢一律自己加上 `user_id` 條件。
@@ -105,18 +105,44 @@ cd plantique-life
 
 其他變數（網頁標題、分享預覽圖等）只影響 `index.html` 的網頁標題和 meta 標籤。
 
-要接自己的 Supabase 時，在根目錄新增 `.env.local`，只寫要覆寫的變數：
+### 安裝套件
+
+```sh
+npm install
+```
+
+### 執行開發模式
+
+```sh
+npm run dev
+```
+
+其他指令見 `package.json` 的 `scripts`。
+
+若沒有自動開啟瀏覽器，可嘗試手動在瀏覽器上輸入
+`http://localhost:5173/plantique-life/`
+
+## 接自己的 Supabase（選用）
+
+想使用自己的資料庫時，依序完成以下設定：
+
+### 覆寫環境變數
+
+在根目錄新增 `.env.local`，只寫要覆寫的變數：
 
 ```sh
 VITE_SUPABASE_URL=你的 Supabase 專案網址
 VITE_SUPABASE_ANON_KEY=你的 anon key
 ```
 
-值在 Supabase Dashboard 的 Project Settings 取得：Data API 的網址（只取到 `.supabase.co`，不含後面的 `/rest/v1/`）、API Keys 的 anon key。anon key 會出現在前端，安全靠 RLS 保護；`service_role` key 會略過 RLS，不能放進前端或 commit。
+值在 Supabase Dashboard 的 Project Settings 取得：
+
+- Data API 的網址（只取到 `.supabase.co`，不含後面的 `/rest/v1/`）
+- API Keys 的 anon key
+
+anon key 會出現在前端，安全靠 RLS 保護；`service_role` key 會略過 RLS，不能放進前端或 commit。
 
 ### 建立資料庫
-
-接自己的 Supabase 時，需要先建立資料表：
 
 1. 依檔名順序執行 SQL
 
@@ -142,7 +168,7 @@ VITE_SUPABASE_ANON_KEY=你的 anon key
 
 ### Supabase 設定
 
-Dashboard 的設定不在 SQL 程式碼中，接自己的 Supabase 時要手動調整：
+Dashboard 的設定不在 SQL 程式碼中，要手動調整：
 
 1. 密碼規則
 
@@ -158,37 +184,7 @@ Dashboard 的設定不在 SQL 程式碼中，接自己的 Supabase 時要手動�
 
    為什麼關閉：Supabase 內建的寄信服務限制很多（寄送數量少，只適合測試），開啟後使用者可能收不到驗證信、無法登入。若要正式上線，要開啟並設定自己的 SMTP（寄信伺服器）。
 
-### 安裝套件
-
-```sh
-npm install
-```
-
-### 執行開發模式
-
-```sh
-npm run dev
-```
-
-其他指令見 `package.json` 的 `scripts`。
-
-若沒有自動開啟瀏覽器，可嘗試手動在瀏覽器上輸入
-`http://localhost:5173/plantique-life/`
-
-## 開發
-
-### 安裝擴充功能
-
-#### 必須安裝
-
-- [EditorConfig for VS Code](https://marketplace.visualstudio.com/items?itemName=EditorConfig.EditorConfig)
-- [Prettier - Code formatter](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode)
-
-#### 建議安裝
-
-- [Bootstrap IntelliSense](https://marketplace.visualstudio.com/items?itemName=hossaini.bootstrap-intellisense)
-
-### 資料夾結構
+## 資料夾結構
 
 ```
 plantique-life/
