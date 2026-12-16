@@ -1,5 +1,7 @@
-import { adminAuthApi, authApi } from '@/api';
 import { createAsyncThunk, createSlice, isAnyOf } from '@reduxjs/toolkit';
+import Cookies from 'js-cookie';
+
+import { adminAuthApi, authApi } from '@/api';
 import { hideLoading, showLoading } from './loadingSlice';
 
 export const login = createAsyncThunk('auth/login', async ({ username, password }, { dispatch, rejectWithValue }) => {
@@ -68,11 +70,15 @@ export const checkAuth = createAsyncThunk('auth/checkAuth', async (_, { dispatch
 export const logout = createAsyncThunk('auth/logout', async (_, { dispatch, rejectWithValue }) => {
   dispatch(showLoading());
   try {
-    const [apiRes, supaRes] = await Promise.allSettled([authApi.logout(), adminAuthApi.logout()]);
-    if (apiRes.status === 'rejected' || supaRes.status === 'rejected') {
+    const promises = [adminAuthApi.logout()];
+    // 課程 API 的 token 存在 cookie，到期會被瀏覽器刪掉；沒有 token 時不呼叫登出，失敗也視為已登出
+    if (Cookies.get('auth_token')) promises.push(authApi.logout());
+
+    const [supaRes] = await Promise.allSettled(promises);
+    if (supaRes.status === 'rejected') {
       return rejectWithValue('登出失敗');
     }
-    return apiRes.value;
+    return { success: true };
   } catch {
     return rejectWithValue('登出失敗');
   } finally {
