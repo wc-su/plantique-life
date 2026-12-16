@@ -17,7 +17,7 @@ function Header() {
       await dispatch(logout()).unwrap();
       Cookie.remove('auth_token');
       toast.success('已登出');
-      navigate('/', { replace: true });
+      navigate('/login', { replace: true });
     } catch {
       toast.error('登出失敗');
     }
