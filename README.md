@@ -7,11 +7,14 @@
 原本是六角學院的團隊專案（[原專案 repo](https://github.com/kira134679/plantique-life)），課程提供的 API 無法區分會員，所有人共用同一個購物車和訂單。我在團隊版本之後獨立延伸，把會員、購物車、訂單、優惠券改用 Supabase，用 RLS（資料庫的權限規則）讓每個會員只看得到自己的資料。
 
 - [開啟線上 Demo](https://wc-su.github.io/plantique-life/)
-- 測試帳號（前台會員）：demo@example.com /
+- 測試帳號（前台會員）：demo@example.com / P9g2HBDJda
   - 公開帳號，資料可能被其他人修改，請勿輸入真實個人資料；也可以自行註冊
+- 測試優惠券代碼：PLANTBUDDY（好友分享禮 9 折）
 - 後台管理員帳號不公開，畫面見下方截圖；需要試用請來信：theblissout@gmail.com
 
 ![前台首頁](docs/screenshots/home.webp)
+
+![後台訂單列表](docs/screenshots/admin-orderlist.webp)
 
 ## 技術
 
