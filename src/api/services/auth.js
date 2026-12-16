@@ -30,6 +30,11 @@ export const adminAuthApi = {
     const { error } = await supabaseAdmin.auth.signOut({ scope: 'local' });
     if (error) throw error;
   },
+  getName: async userId => {
+    const { data, error } = await supabaseAdmin.from('profiles').select('name').eq('id', userId).single();
+    if (error) throw error;
+    return data;
+  },
 };
 
 export const guestAuthApi = {

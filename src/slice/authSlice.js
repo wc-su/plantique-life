@@ -14,7 +14,14 @@ export const login = createAsyncThunk('auth/login', async ({ username, password 
 
     if (apiOk && supaOk) {
       const isAdmin = await adminAuthApi.isAdmin();
-      if (isAdmin) return apiRes.value; // { success, token, expired }
+      if (isAdmin) {
+        // 名稱只用來顯示，查不到不影響登入
+        const name = await adminAuthApi
+          .getName(supaRes.value.user.id)
+          .then(data => data.name)
+          .catch(() => null);
+        return { ...apiRes.value, name }; // { success, token, expired, name }
+      }
 
       await adminAuthApi.logout();
       return rejectWithValue('沒有管理員權限');
@@ -44,7 +51,13 @@ export const checkAuth = createAsyncThunk('auth/checkAuth', async (_, { dispatch
       await adminAuthApi.logout();
       return { success: false };
     }
-    return apiRes;
+
+    const name = await adminAuthApi
+      .getName(session.user.id)
+      .then(data => data.name)
+      .catch(() => null);
+
+    return { ...apiRes, name };
   } catch {
     return rejectWithValue('驗證失敗');
   } finally {
@@ -73,6 +86,7 @@ export const authSlice = createSlice({
     isAuth: false,
     authChecked: false,
     isLoggingOut: false,
+    user: null,
   },
   reducers: {
     setIsAuth(state, { payload }) {
@@ -91,6 +105,7 @@ export const authSlice = createSlice({
       state.isAuth = false;
       state.authChecked = true;
       state.isLoggingOut = false;
+      state.user = null;
     });
 
     builder.addCase(logout.rejected, state => {
@@ -100,11 +115,13 @@ export const authSlice = createSlice({
     builder.addMatcher(isAnyOf(login.fulfilled, checkAuth.fulfilled), (state, { payload }) => {
       state.isAuth = !!payload?.success;
       state.authChecked = true;
+      state.user = payload?.success ? { name: payload.name } : null;
     });
 
     builder.addMatcher(isAnyOf(login.rejected, checkAuth.rejected), state => {
       state.isAuth = false;
       state.authChecked = true;
+      state.user = null;
     });
   },
 });
