@@ -28,7 +28,7 @@
 
 ### 六角學院團隊專案（2025/07-2026/04）
 
-專案分兩個階段：先用 EJS 切版（2025/07-11，5 人），之後改寫成 React（2025/12-2026/04，4 人）。
+專案分兩個階段：先用 EJS 切版（2025/07-11，5 人），之後用 React 改寫（2025/12-2026/04，4 人）。
 
 - 結帳流程：EJS 階段負責切版，React 階段改寫並完成表單驗證（react-hook-form + zod）、建立訂單、付款
 - 會員中心：訂單列表、訂單明細、重新付款
@@ -37,11 +37,11 @@
 
 ### 個人延伸：遷移到 Supabase（2026/09-12）
 
-課程 API 無法區分會員，所有人共用同一個購物車和訂單，所以把以下資料改用 Supabase，商品維持使用課程 API：
+把以下資料改用 Supabase，商品維持使用課程 API：
 
-- 會員：Supabase Auth 註冊登入，表格 `profiles` 用來記錄角色（一般會員／管理員）
-- 購物車：每個會員一份，訪客購物車登入後合併
-- 訂單、付款：用資料庫函式（RPC）建立訂單，存商品快照
+- 會員：Supabase Auth 註冊登入，資料表 `profiles` 用來記錄角色（一般會員／管理員）
+- 購物車：每個會員一份；未登入時存在 localStorage，登入後合併進會員購物車
+- 訂單、付款：用資料庫函式（RPC）建立訂單，儲存商品快照
 - 優惠券：前台用資料庫函式查詢，避免洩漏所有優惠碼
 - 後台：同時登入課程 API 和 Supabase，只有管理員能管理全部資料
 - 權限：每張表都設定 RLS，詳見 [Supabase 設計](#supabase-設計)
@@ -61,24 +61,24 @@
 
 需要跨表、一次處理多筆，或超出一般會員權限的操作，用資料庫函式（RPC）處理：
 
-- `add_to_cart`：一次加入多筆商品，已有的商品把數量加上去（訪客購物車登入後合併時使用）
+- `add_to_cart`：加入購物車都用這個函式；可以一次加入多筆，已有的商品把數量加上去（例如訪客登入後合併進會員購物車）
 - `get_cart`：一次取得購物車和套用中的優惠券，並刪除已失效的優惠券
-- `apply_coupon`：檢查優惠碼並套用到購物車，不必開放讀取整張 `coupons`
-- `create_order`：在同一個交易裡建立訂單、寫入品項快照、清空購物車
+- `apply_coupon`：檢查優惠碼並套用到購物車，不開放讀取整張 `coupons`
+- `create_order`：在同一筆交易中建立訂單、寫入商品快照、清空購物車
 - `pay_order`：把自己的訂單改成已付款
 
-`add_to_cart` 只寫入自己的購物車，RLS 本來就允許，所以用一般權限執行。其他四個函式用 `security definer`（以建立者的身分執行、略過 RLS），因為它們要做一般會員沒有權限的事：`get_cart`、`apply_coupon` 要讀取 `coupons`，`create_order` 要新增訂單，`pay_order` 要修改付款狀態。函式裡都會用 `auth.uid()` 篩選，只能處理自己的資料。
+`add_to_cart` 只寫入自己的購物車，RLS 本來就允許，所以用一般權限執行。其他四個函式用 `security definer`（以建立者的身分執行、略過 RLS），因為它們需要一般會員沒有的權限：`get_cart`、`apply_coupon` 要讀取 `coupons`、`create_order` 要新增訂單、`pay_order` 要修改付款狀態。函式裡都會用 `auth.uid()` 篩選，只能處理自己的資料。
 
 ### 已知限制
 
-- **商品單價由前端送出**：商品仍在課程 API，Supabase 查不到價格，所以建立訂單時，商品的名稱、單價、圖片由前端送出存成快照。數量和優惠券是從資料庫讀取，總金額也在資料庫計算，改 request 裡的這些值不會生效；但單價本身可以被竄改（例如用 DevTools 修改請求）。改善方式是把商品也搬到 Supabase，由 `create_order` 直接查詢表格取得價格。
+- **商品單價由前端送出**：商品仍在課程 API，Supabase 查不到價格，所以建立訂單時，商品的名稱、單價、圖片由前端送給 Supabase 存成快照。數量和優惠券是從資料庫讀取，總金額也在資料庫計算，改 request 裡的這些值不會生效；但單價本身可以被竄改（例如用 DevTools 修改請求）。改善方式是把商品也搬到 Supabase，由 `create_order` 直接查詢表格取得價格。
 - **免費方案閒置會暫停**：Supabase 免費專案一週沒有使用會自動暫停，暫停期間 Demo 無法登入、讀不到購物車和訂單。
 - **後台只有桌機版面**：後台沒有做 RWD，表格和側邊面板在手機上會擠在一起，建議使用桌機瀏覽；前台有支援手機。
 
 ### 遇到的問題
 
-- **讀取、修改、刪除被 RLS 擋下時不會報錯**：只會回傳空陣列，看不出是沒有資料還是被擋下。修改、刪除時加上 `.select()`，確認實際調整的資料。
-- **只靠 RLS，管理員在前台會看到別人的訂單**：訂單的 policy 讓管理員可以看到全部資料。管理員帳號在查詢前台「我的訂單」時，如果只靠 RLS 過濾，會拿到所有會員的訂單。所以前台查詢一律自己加上 `user_id` 條件。
+- **讀取、修改、刪除被 RLS 擋下時不會報錯**：讀取只會回傳空陣列，修改、刪除也只會回應成功，看不出是沒有資料還是被擋下。修改、刪除時加上 `.select()`，確認實際調整的資料。
+- **只靠 RLS，管理員在前台會看到別人的訂單**：訂單的 policy 讓管理員可以看到全部資料。管理員帳號在查詢前台「我的訂單」時，如果只靠 RLS 過濾，會拿到所有會員的訂單。所以前台查詢一律加上 `user_id` 條件。
 - **前後台同帳號會互相登出**：`signOut()` 預設會撤銷這個帳號所有的登入。前後台用不同的 `storageKey` 分開存，登出改用 `scope: 'local'`，只登出目前這一邊。
 
 ## 本機執行
@@ -93,7 +93,7 @@ cd plantique-life
 ### Node.js 版本
 
 - 專案的 Node.js 版本需為 v20.19.4 以上
-- 查看自己版本指令：`node -v`
+- 查看目前的版本：`node -v`
 - 有安裝 nvm 的話，在專案資料夾執行 `nvm use` 即可切換到指定版本（版本記錄在 `.nvmrc`，若沒安裝這個版本，可執行 `nvm install`）
 
 ### 環境變數
@@ -106,7 +106,7 @@ cd plantique-life
 | `VITE_BASE_URL`、`VITE_API_PATH`              | 課程 API 的網址和 API path（商品資料）     |
 | `VITE_REPO`                                   | 部署的路徑，對應 GitHub Pages 的 repo 名稱 |
 
-其他變數（網頁標題、分享預覽圖等）只影響 `index.html` 的網頁標題和 meta 標籤。
+其他變數只影響 `index.html` 的網頁標題和分享預覽（meta 標籤）。
 
 ### 安裝套件
 
@@ -122,16 +122,15 @@ npm run dev
 
 其他指令見 `package.json` 的 `scripts`。
 
-若沒有自動開啟瀏覽器，可嘗試手動在瀏覽器上輸入
-`http://localhost:5173/plantique-life/`
+若沒有自動開啟瀏覽器，可嘗試在瀏覽器上輸入 `http://localhost:5173/plantique-life/`
 
 ## 接自己的 Supabase（選用）
 
 想使用自己的資料庫時，依序完成以下設定：
 
-### 覆寫環境變數
+### 覆蓋環境變數
 
-在根目錄新增 `.env.local`，只寫要覆寫的變數：
+在根目錄新增 `.env.local`，只寫要覆蓋的變數：
 
 ```sh
 VITE_SUPABASE_URL=你的 Supabase 專案網址
@@ -177,13 +176,13 @@ Dashboard 的設定不在 SQL 程式碼中，要手動調整：
 
    在 Dashboard 的 Authentication → Sign In / Providers → Email，設定：
    - Minimum password length 確認為 6（最短 6 個字元）
-   - Password Requirements 選「Lowercase, uppercase letters and digits」（大小寫字母和數字都要有）
+   - Password Requirements 選「Lowercase, uppercase letters and digits」（要有大小寫字母和數字）
 
    這個規則和前台註冊、後台登入的驗證規則一致；Supabase 預設只檢查長度，沒有調整的話，繞過前端直接呼叫 API 就能用弱密碼註冊。
 
 2. 關閉 Confirm email
 
-   同樣在 Sign In / Providers，將 Confirm email 關閉（註冊後直接登入，省略收驗證信的步驟）。
+   同樣在 Sign In / Providers → Email，將 Confirm email 關閉（註冊後直接登入，省略收驗證信的步驟）。
 
    為什麼關閉：Supabase 內建的寄信服務限制很多（寄送數量少，只適合測試），開啟後使用者可能收不到驗證信、無法登入。若要正式上線，要開啟並設定自己的 SMTP（寄信伺服器）。
 
