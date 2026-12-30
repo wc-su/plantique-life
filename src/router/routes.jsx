@@ -53,7 +53,7 @@ const routes = [
       {
         path: 'products',
         Component: () => <Outlet />,
-        handle: { breadcrumb: () => '植感精選' },
+        handle: { breadcrumb: () => '植感商品' },
         children: [
           { index: true, Component: ProductList },
           {
