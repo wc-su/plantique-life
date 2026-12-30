@@ -115,6 +115,8 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
   const shouldSwitchAfterClose = useRef(false);
   // 控制 Modal 顯示與否
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  // 是否正在送出訂單
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // 控制 cvc 欄位內容隱藏與否
   const [isCvcVisible, setIsCvcVisible] = useState(false);
@@ -297,8 +299,9 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
     }
   };
 
-  // Modal 完全關閉後，依 flag 決定是否換頁
+  // Modal 完全關閉後，恢復按鈕，並依 flag 決定是否換頁
   const handleModalExited = () => {
+    setIsSubmitting(false);
     if (shouldSwitchAfterClose.current) {
       shouldSwitchAfterClose.current = false;
       handleSwitchStep(2);
@@ -337,8 +340,9 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
     }
   };
 
-  // 確認送出：設定 flag，關閉 Modal 後會觸發換頁
+  // 確認送出：送出期間停用按鈕，成功後設定 flag 並關閉 Modal，關閉後會觸發換頁
   const handleConfirmSubmit = async () => {
+    setIsSubmitting(true);
     dispatch(showLoading());
     // 建立訂單
     try {
@@ -438,6 +442,8 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
       toast.error(message);
     } finally {
       dispatch(hideLoading());
+      // 失敗時恢復按鈕；成功時由 handleModalExited 恢復，避免 Modal 淡出期間重複送出
+      if (!shouldSwitchAfterClose.current) setIsSubmitting(false);
     }
   };
 
@@ -555,6 +561,7 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
                         render={({ field: { onChange, value, ref } }) => (
                           <IMaskInput
                             id="card-number"
+                            inputMode="numeric"
                             inputRef={ref}
                             value={value}
                             className={clsx(
@@ -591,6 +598,7 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
                           render={({ field: { onChange, value, ref } }) => (
                             <IMaskInput
                               id="card-exp"
+                              inputMode="numeric"
                               inputRef={ref}
                               value={value}
                               className={clsx(
@@ -627,6 +635,7 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
                           render={({ field: { onChange, value, ref } }) => (
                             <IMaskInput
                               id="card-cvc"
+                              inputMode="numeric"
                               inputRef={ref}
                               value={value}
                               type={isCvcVisible ? 'text' : 'password'}
@@ -695,6 +704,7 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
                     render={({ field: { onChange, value, ref } }) => (
                       <IMaskInput
                         id="purchaser-phone"
+                        inputMode="tel"
                         inputRef={ref}
                         value={value}
                         className={clsx(
@@ -779,6 +789,7 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
                       render={({ field: { onChange, value, ref } }) => (
                         <IMaskInput
                           id="recipient-phone"
+                          inputMode="tel"
                           inputRef={ref}
                           value={value}
                           className={clsx(
@@ -913,6 +924,7 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
                       render={({ field: { onChange, value, ref } }) => (
                         <IMaskInput
                           id="ubn"
+                          inputMode="numeric"
                           inputRef={ref}
                           value={value}
                           className={clsx(
@@ -1052,6 +1064,8 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
         show={showConfirmModal}
         onHide={handleCloseConfirmModal}
         onExited={handleModalExited}
+        backdrop={isSubmitting ? 'static' : true}
+        keyboard={!isSubmitting}
         className="confirm-modal"
         aria-labelledby="confirmModalLabel"
         centered
@@ -1078,6 +1092,7 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
             shape="pill"
             size="lg"
             className="flex-grow-1 m-0"
+            disabled={isSubmitting}
             onClick={handleConfirmSubmit}
           >
             確認送出
@@ -1088,6 +1103,7 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
             shape="pill"
             size="lg"
             className="flex-grow-1 m-0"
+            disabled={isSubmitting}
             onClick={handleCloseConfirmModal}
           >
             繼續編輯
