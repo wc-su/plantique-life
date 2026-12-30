@@ -555,6 +555,7 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
                         render={({ field: { onChange, value, ref } }) => (
                           <IMaskInput
                             id="card-number"
+                            inputMode="numeric"
                             inputRef={ref}
                             value={value}
                             className={clsx(
@@ -591,6 +592,7 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
                           render={({ field: { onChange, value, ref } }) => (
                             <IMaskInput
                               id="card-exp"
+                              inputMode="numeric"
                               inputRef={ref}
                               value={value}
                               className={clsx(
@@ -627,6 +629,7 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
                           render={({ field: { onChange, value, ref } }) => (
                             <IMaskInput
                               id="card-cvc"
+                              inputMode="numeric"
                               inputRef={ref}
                               value={value}
                               type={isCvcVisible ? 'text' : 'password'}
@@ -695,6 +698,7 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
                     render={({ field: { onChange, value, ref } }) => (
                       <IMaskInput
                         id="purchaser-phone"
+                        inputMode="tel"
                         inputRef={ref}
                         value={value}
                         className={clsx(
@@ -779,6 +783,7 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
                       render={({ field: { onChange, value, ref } }) => (
                         <IMaskInput
                           id="recipient-phone"
+                          inputMode="tel"
                           inputRef={ref}
                           value={value}
                           className={clsx(
@@ -913,6 +918,7 @@ function CheckoutForm({ handleSwitchStep, setOrderInfo }) {
                       render={({ field: { onChange, value, ref } }) => (
                         <IMaskInput
                           id="ubn"
+                          inputMode="numeric"
                           inputRef={ref}
                           value={value}
                           className={clsx(
