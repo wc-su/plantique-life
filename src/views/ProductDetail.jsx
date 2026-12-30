@@ -3,6 +3,7 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 
 import Button from '@/components/Button';
 import Counter from '@/components/Counter';
+import PageTitle from '@/components/PageTitle';
 import { MAX_RECOMMEND_PRODUCTS_DISPLAY_COUNT, MIN_PRODUCT_PURCHASE_QTY, paymentOptions } from '@/const/guestConst';
 import { care, notice } from '@/const/productDetailContents';
 import { usePendingAuthAction } from '@/hook/usePendingAuthAction';
@@ -92,6 +93,7 @@ export default function ProductDetail() {
 
   return (
     <>
+      <PageTitle title={product.title} />
       <section className="py-8 py-lg-13">
         <div className="container">
           <div className="mb-6 mb-lg-12">

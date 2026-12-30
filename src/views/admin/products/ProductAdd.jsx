@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router';
 
+import PageTitle from '@/components/PageTitle';
 import { createProduct } from '@/slice/product/adminProductSlice';
 
 import ProductForm from './components/ProductForm';
@@ -29,10 +30,13 @@ function ProductAdd() {
   );
 
   return (
-    <div className="py-13">
-      <h2 className="h3 mb-10">新增商品</h2>
-      <ProductForm isEditMode={false} onSubmit={handleFormSubmit} />
-    </div>
+    <>
+      <PageTitle title="新增商品" />
+      <div className="py-13">
+        <h2 className="h3 mb-10">新增商品</h2>
+        <ProductForm isEditMode={false} onSubmit={handleFormSubmit} />
+      </div>
+    </>
   );
 }
 

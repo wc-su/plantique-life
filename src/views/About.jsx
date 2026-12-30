@@ -7,6 +7,7 @@ import imgTitle from 'assets/images/index/img_title_lg.svg';
 import logo from 'assets/images/logo-primary-en-sm.svg';
 import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
+import PageTitle from '../components/PageTitle';
 import { hideLoading, showLoading } from '../slice/loadingSlice';
 
 function About() {
@@ -23,6 +24,7 @@ function About() {
 
   return (
     <>
+      <PageTitle title="關於品牌" />
       <header className="about-banner">
         <div className="d-flex justify-content-center py-15">
           <picture className="align-self-end">

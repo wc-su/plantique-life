@@ -12,11 +12,13 @@ import productImg13 from 'assets/images/products/img_product_13.png';
 
 import Breadcrumb from '../components/Breadcrumb';
 import Button from '../components/Button';
+import PageTitle from '../components/PageTitle';
 import ProductCard from '../components/ProductCard';
 
 export default function ArticleDetail() {
   return (
     <>
+      <PageTitle title="多肉植物澆水指南" />
       <div className="container-fluid container-lg">
         <div className="column-detail-banner"></div>
         <section className="py-8">
