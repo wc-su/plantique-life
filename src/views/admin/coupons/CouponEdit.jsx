@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import Button from '../../../components/Button';
+import PageTitle from '../../../components/PageTitle';
 import { createCoupon, fetchCoupons, updateCoupon } from '../../../slice/coupon/adminCouponSlice';
 
 function CouponEdit() {
@@ -88,6 +89,7 @@ function CouponEdit() {
 
   return (
     <>
+      <PageTitle title={isUpdateMode ? '更改優惠券' : '新增優惠券'} />
       <div className="py-13">
         <h2 className="h3 mb-8">{isUpdateMode ? '更改優惠券' : '新增優惠券'}</h2>
         <form onSubmit={handleSubmit(onSubmit)}>

@@ -31,6 +31,7 @@ import Products from '../views/admin/products/Products.jsx';
 import Login from '../views/Login.jsx';
 
 import { checkAuth } from '@/slice/authSlice.js';
+import PageTitle from '../components/PageTitle.jsx';
 import NotFound from '../views/NotFound';
 
 const routes = [
@@ -52,7 +53,7 @@ const routes = [
       {
         path: 'products',
         Component: () => <Outlet />,
-        handle: { breadcrumb: () => '植感精選' },
+        handle: { breadcrumb: () => '植感商品' },
         children: [
           { index: true, Component: ProductList },
           {
@@ -86,7 +87,15 @@ const routes = [
             Component: Member,
             handle: { breadcrumb: () => '會員中心' },
             children: [
-              { index: true, Component: () => <h2>基本資訊</h2> },
+              {
+                index: true,
+                Component: () => (
+                  <>
+                    <PageTitle title="基本資訊" />
+                    <h2>基本資訊</h2>
+                  </>
+                ),
+              },
               {
                 path: 'orders',
                 Component: () => <Outlet />,
@@ -98,12 +107,26 @@ const routes = [
                   },
                   {
                     path: ':orderId',
-                    Component: OrderDetail,
+                    Component: () => (
+                      <>
+                        <PageTitle title="訂單明細" />
+                        <OrderDetail />
+                      </>
+                    ),
                     handle: { breadcrumb: match => `${match.params.orderId}` },
                   },
                 ],
               },
-              { path: 'wishlist', Component: () => <h2>願望清單</h2>, handle: { breadcrumb: () => '願望清單' } },
+              {
+                path: 'wishlist',
+                Component: () => (
+                  <>
+                    <PageTitle title="願望清單" />
+                    <h2>願望清單</h2>
+                  </>
+                ),
+                handle: { breadcrumb: () => '願望清單' },
+              },
             ],
           },
         ],
@@ -120,7 +143,12 @@ const routes = [
         children: [
           {
             index: true,
-            Component: () => <h2>首頁</h2>,
+            Component: () => (
+              <>
+                <PageTitle title="首頁" />
+                <h2>首頁</h2>
+              </>
+            ),
           },
           {
             path: 'products',
@@ -145,15 +173,30 @@ const routes = [
           },
           {
             path: 'articles',
-            Component: () => <h2>文章管理</h2>,
+            Component: () => (
+              <>
+                <PageTitle title="文章管理" />
+                <h2>文章管理</h2>
+              </>
+            ),
           },
           {
             path: 'data-overview',
-            Component: () => <h2>數據概覽</h2>,
+            Component: () => (
+              <>
+                <PageTitle title="數據概覽" />
+                <h2>數據概覽</h2>
+              </>
+            ),
           },
           {
             path: 'sales-report',
-            Component: () => <h2>銷售報表</h2>,
+            Component: () => (
+              <>
+                <PageTitle title="銷售報表" />
+                <h2>銷售報表</h2>
+              </>
+            ),
           },
         ],
       },

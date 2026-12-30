@@ -1,5 +1,6 @@
 import { adminOrderApi } from '@/api';
 import Button from '@/components/Button';
+import PageTitle from '@/components/PageTitle';
 import Pagination from '@/components/Pagination';
 import { toDateTime } from '@/utils/utils';
 import clsx from 'clsx';
@@ -177,175 +178,178 @@ function Orders() {
   }, [searchParams, fetchOrders, setSearchParams]);
 
   return (
-    <div className="d-flex flex-column admin-orders-container">
-      <div className="flex-grow-1" ref={dropdownBoundaryRef}>
-        <h2 className="mb-8">訂單列表</h2>
-        <ul className="list-unstyled d-flex mb-3">
-          {orderTabs.map((tab, idx) => (
-            <li key={idx} className="me-2">
-              <Button type="button" variant="tag" data-filter={tab}>
-                {tab}
-              </Button>
-            </li>
-          ))}
-        </ul>
-        <div className="d-flex justify-content-between align-items-center mb-8">
-          <div className="me-2">
-            <label htmlFor="searchOrderInput" className="form-label d-none">
-              訂單編號 / 姓名 / Email
-            </label>
-            <input type="text" className="form-control" id="searchOrderInput" placeholder="訂單編號 / 姓名 / Email" />
+    <>
+      <PageTitle title="訂單管理" />
+      <div className="d-flex flex-column admin-orders-container">
+        <div className="flex-grow-1" ref={dropdownBoundaryRef}>
+          <h2 className="mb-8">訂單列表</h2>
+          <ul className="list-unstyled d-flex mb-3">
+            {orderTabs.map((tab, idx) => (
+              <li key={idx} className="me-2">
+                <Button type="button" variant="tag" data-filter={tab}>
+                  {tab}
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <div className="d-flex justify-content-between align-items-center mb-8">
+            <div className="me-2">
+              <label htmlFor="searchOrderInput" className="form-label d-none">
+                訂單編號 / 姓名 / Email
+              </label>
+              <input type="text" className="form-control" id="searchOrderInput" placeholder="訂單編號 / 姓名 / Email" />
+            </div>
+            <OrderDatePicker id="searchOrderDate" selectsRange={true} date={dateRange} setDate={setDateRange} />
+            <Button type="button" variant="outline-neutral" shape="circle" size="sm" className="border-0 ms-1">
+              <span className="custom-btn-icon material-symbols-rounded">search</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline-danger"
+              className="ms-auto"
+              disabled={!orders?.length}
+              onClick={handleDeleteOrders}
+            >
+              刪除全部訂單
+            </Button>
           </div>
-          <OrderDatePicker id="searchOrderDate" selectsRange={true} date={dateRange} setDate={setDateRange} />
-          <Button type="button" variant="outline-neutral" shape="circle" size="sm" className="border-0 ms-1">
-            <span className="custom-btn-icon material-symbols-rounded">search</span>
-          </Button>
-          <Button
-            type="button"
-            variant="outline-danger"
-            className="ms-auto"
-            disabled={!orders?.length}
-            onClick={handleDeleteOrders}
-          >
-            刪除全部訂單
-          </Button>
-        </div>
-        <div className="table-responsive">
-          <table className="table align-middle text-nowrap">
-            <thead>
-              <tr>
-                <th scope="col" className="text-neutral-400 fw-medium">
-                  訂單編號
-                </th>
-                <th scope="col" className="text-neutral-400 fw-medium">
-                  姓名
-                </th>
-                <th scope="col" className="text-neutral-400 fw-medium">
-                  Email
-                </th>
-                <th scope="col" className="text-neutral-400 fw-medium text-end">
-                  訂單金額
-                </th>
-                <th scope="col" className="text-neutral-400 fw-medium text-center">
-                  付款狀態
-                </th>
-                <th scope="col" className="text-neutral-400 fw-medium">
-                  下單日期
-                </th>
-                <th scope="col" className="text-neutral-400 fw-medium text-center">
-                  操作按鈕
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders &&
-                orders.map(order => (
-                  <tr key={order.id} className="fs-sm">
-                    <td>{order.id}</td>
-                    <td>{order.purchaser_name}</td>
-                    <td>{order.purchaser_email}</td>
-                    <td className="text-end">{`NT$${order.final_total.toLocaleString()}`}</td>
-                    <td className="text-center">
-                      {
-                        <span
-                          className={clsx(
-                            'fs-xs fs-lg-sm px-2 px-lg-3 py-1',
-                            order.is_paid ? 'text-primary bg-primary-100' : 'text-danger bg-danger-100',
-                          )}
-                        >
-                          {order.is_paid ? '已付款' : '未付款'}
-                        </span>
-                      }
-                    </td>
-                    <td>{toDateTime(order.created_at)}</td>
-                    <td className="d-flex justify-content-center gap-2 py-5">
-                      <Button
-                        type="button"
-                        variant="outline-neutral"
-                        shape="circle"
-                        size="sm"
-                        onClick={() => {
-                          setOrderDetail(order);
-                          setOrderDetailShow(true);
-                        }}
-                      >
-                        <span className="custom-btn-icon material-symbols-rounded">visibility</span>
-                      </Button>
-                      <Dropdown className="admin-orders-delete-dropdown">
-                        <Dropdown.Toggle variant="" className="custom-btn-outline-danger custom-btn-circle-sm">
-                          <span className="custom-btn-icon material-symbols-rounded">delete</span>
-                        </Dropdown.Toggle>
-                        <Dropdown.Menu
-                          renderOnMount // 在渲染時就掛載選單，避免 popper 設定錯誤
-                          className="border-danger-100 gap-2 border-2 shadow-sm p-3"
-                          popperConfig={{
-                            strategy: 'fixed', // 讓選單脫離 Table 的 overflow 限制
-                            modifiers: [
-                              {
-                                name: 'flip', // 允許自動翻轉 (空間不夠自動往上)
-                                options: {
-                                  fallbackPlacements: ['bottom-end', 'top-end'],
-                                  boundary: dropdownBoundary, // 以 dropdownBoundary 為邊界
-                                },
-                              },
-                            ],
+          <div className="table-responsive">
+            <table className="table align-middle text-nowrap">
+              <thead>
+                <tr>
+                  <th scope="col" className="text-neutral-400 fw-medium">
+                    訂單編號
+                  </th>
+                  <th scope="col" className="text-neutral-400 fw-medium">
+                    姓名
+                  </th>
+                  <th scope="col" className="text-neutral-400 fw-medium">
+                    Email
+                  </th>
+                  <th scope="col" className="text-neutral-400 fw-medium text-end">
+                    訂單金額
+                  </th>
+                  <th scope="col" className="text-neutral-400 fw-medium text-center">
+                    付款狀態
+                  </th>
+                  <th scope="col" className="text-neutral-400 fw-medium">
+                    下單日期
+                  </th>
+                  <th scope="col" className="text-neutral-400 fw-medium text-center">
+                    操作按鈕
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {orders &&
+                  orders.map(order => (
+                    <tr key={order.id} className="fs-sm">
+                      <td>{order.id}</td>
+                      <td>{order.purchaser_name}</td>
+                      <td>{order.purchaser_email}</td>
+                      <td className="text-end">{`NT$${order.final_total.toLocaleString()}`}</td>
+                      <td className="text-center">
+                        {
+                          <span
+                            className={clsx(
+                              'fs-xs fs-lg-sm px-2 px-lg-3 py-1',
+                              order.is_paid ? 'text-primary bg-primary-100' : 'text-danger bg-danger-100',
+                            )}
+                          >
+                            {order.is_paid ? '已付款' : '未付款'}
+                          </span>
+                        }
+                      </td>
+                      <td>{toDateTime(order.created_at)}</td>
+                      <td className="d-flex justify-content-center gap-2 py-5">
+                        <Button
+                          type="button"
+                          variant="outline-neutral"
+                          shape="circle"
+                          size="sm"
+                          onClick={() => {
+                            setOrderDetail(order);
+                            setOrderDetailShow(true);
                           }}
                         >
-                          <Dropdown.Item as={Button} bsPrefix="custom-btn-outline-neutral">
-                            取消
-                          </Dropdown.Item>
-                          <Dropdown.Item
-                            as={Button}
-                            bsPrefix="custom-btn-outline-danger"
-                            onClick={() => handleDeleteOrder(order.id)}
+                          <span className="custom-btn-icon material-symbols-rounded">visibility</span>
+                        </Button>
+                        <Dropdown className="admin-orders-delete-dropdown">
+                          <Dropdown.Toggle variant="" className="custom-btn-outline-danger custom-btn-circle-sm">
+                            <span className="custom-btn-icon material-symbols-rounded">delete</span>
+                          </Dropdown.Toggle>
+                          <Dropdown.Menu
+                            renderOnMount // 在渲染時就掛載選單，避免 popper 設定錯誤
+                            className="border-danger-100 gap-2 border-2 shadow-sm p-3"
+                            popperConfig={{
+                              strategy: 'fixed', // 讓選單脫離 Table 的 overflow 限制
+                              modifiers: [
+                                {
+                                  name: 'flip', // 允許自動翻轉 (空間不夠自動往上)
+                                  options: {
+                                    fallbackPlacements: ['bottom-end', 'top-end'],
+                                    boundary: dropdownBoundary, // 以 dropdownBoundary 為邊界
+                                  },
+                                },
+                              ],
+                            }}
                           >
-                            確認刪除
-                          </Dropdown.Item>
-                        </Dropdown.Menu>
-                      </Dropdown>
+                            <Dropdown.Item as={Button} bsPrefix="custom-btn-outline-neutral">
+                              取消
+                            </Dropdown.Item>
+                            <Dropdown.Item
+                              as={Button}
+                              bsPrefix="custom-btn-outline-danger"
+                              onClick={() => handleDeleteOrder(order.id)}
+                            >
+                              確認刪除
+                            </Dropdown.Item>
+                          </Dropdown.Menu>
+                        </Dropdown>
+                      </td>
+                    </tr>
+                  ))}
+                {orders === null && (
+                  <tr>
+                    <td colSpan="7" className="text-center">
+                      <div className="text-neutral-500 py-15">載入中...</div>
                     </td>
                   </tr>
-                ))}
-              {orders === null && (
-                <tr>
-                  <td colSpan="7" className="text-center">
-                    <div className="text-neutral-500 py-15">載入中...</div>
-                  </td>
-                </tr>
-              )}
-              {orders && orders.length === 0 && (
-                <tr>
-                  <td colSpan="7" className="text-center">
-                    <div className="text-neutral-500 py-15">目前沒有訂單資料</div>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                )}
+                {orders && orders.length === 0 && (
+                  <tr>
+                    <td colSpan="7" className="text-center">
+                      <div className="text-neutral-500 py-15">目前沒有訂單資料</div>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
-      <Pagination
-        currentPage={pagination.current_page || 0}
-        totalPages={pagination.total_pages || 0}
-        onPageChange={handlePageChange}
-        className="justify-content-end mb-6"
-      />
-      {orderDetail && (
-        <OrderDetailOffcanvas
-          orderDetail={orderDetail}
-          orderDetailShow={orderDetailShow}
-          setOrderDetailShow={setOrderDetailShow}
-          fetchOrders={() => fetchOrders(pagination.current_page)}
-          openConfirmModal={openConfirmModal}
+        <Pagination
+          currentPage={pagination.current_page || 0}
+          totalPages={pagination.total_pages || 0}
+          onPageChange={handlePageChange}
+          className="justify-content-end mb-6"
         />
-      )}
-      <ConfirmModal
-        show={showConfirmModal}
-        message={confirmModalMessage}
-        onAccept={handleConfirmModalAccept}
-        onClose={handleConfirmModalClose}
-      />
-    </div>
+        {orderDetail && (
+          <OrderDetailOffcanvas
+            orderDetail={orderDetail}
+            orderDetailShow={orderDetailShow}
+            setOrderDetailShow={setOrderDetailShow}
+            fetchOrders={() => fetchOrders(pagination.current_page)}
+            openConfirmModal={openConfirmModal}
+          />
+        )}
+        <ConfirmModal
+          show={showConfirmModal}
+          message={confirmModalMessage}
+          onAccept={handleConfirmModalAccept}
+          onClose={handleConfirmModalClose}
+        />
+      </div>
+    </>
   );
 }
 

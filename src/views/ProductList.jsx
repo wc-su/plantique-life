@@ -7,6 +7,7 @@ import { Autoplay, EffectFade, Pagination as SwiperPagination } from 'swiper/mod
 import { Swiper, SwiperSlide } from 'swiper/react';
 
 import Breadcrumb from '@/components/Breadcrumb';
+import PageTitle from '@/components/PageTitle';
 import Pagination from '@/components/Pagination';
 import ProductCard from '@/components/ProductCard';
 import { getNews, selectNewsList } from '@/slice/news/guestNewsSlice';
@@ -112,6 +113,7 @@ export default function ProductList() {
 
   return (
     <>
+      <PageTitle title="植感商品" />
       {hasNews ? (
         <div className="container-fluid px-0">
           <Swiper

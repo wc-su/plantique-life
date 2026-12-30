@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { useDispatch, useSelector } from 'react-redux';
 import { Navigate, useNavigate } from 'react-router';
 import * as z from 'zod';
+import PageTitle from '../components/PageTitle';
 import { checkAuth, login } from '../slice/authSlice';
 
 const adminAuthSchema = z.object({
@@ -56,6 +57,7 @@ export default function Login() {
 
   return (
     <>
+      <PageTitle title="登入" />
       <div className="container">
         <div className="d-flex flex-column justify-content-center align-items-center vh-100">
           <h2>Login</h2>

@@ -7,6 +7,7 @@ import { Link, useSearchParams } from 'react-router';
 import { hideLoading, showLoading } from '@/slice/loadingSlice';
 import { getOrderFetchErrorMessage } from '@/utils/errorMessage';
 import Button from '../../components/Button';
+import PageTitle from '../../components/PageTitle';
 import Pagination from '../../components/Pagination';
 
 import { guestOrderApi } from '../../api';
@@ -107,76 +108,79 @@ function OrderList() {
   }, [searchParams, fetchOrders, setSearchParams]);
 
   return (
-    <div className="py-8 py-lg-0">
-      {orders &&
-        orders.map(order => (
-          <div key={order.id} className="border-bottom py-6 px-3 py-lg-10 px-lg-6">
-            <h3 className="fs-7 fs-lg-5">
-              訂單編號：<span className="fs-8 fs-lg-5">{order.id}</span>
-            </h3>
-            <div className="d-flex flex-column flex-lg-row justify-content-lg-between mt-5 mt-lg-6">
-              <div>
-                <p className="text-neutral-400 mb-3 mb-lg-4 fs-sm fs-lg-8">
-                  付款狀態：
-                  <span
-                    className={clsx(
-                      'fs-xs fs-lg-sm px-3 py-1 ms-1',
-                      order.is_paid ? 'bg-primary-100 text-primary' : 'bg-secondary-100 text-secondary',
-                    )}
+    <>
+      <PageTitle title="訂單查詢" />
+      <div className="py-8 py-lg-0">
+        {orders &&
+          orders.map(order => (
+            <div key={order.id} className="border-bottom py-6 px-3 py-lg-10 px-lg-6">
+              <h3 className="fs-7 fs-lg-5">
+                訂單編號：<span className="fs-8 fs-lg-5">{order.id}</span>
+              </h3>
+              <div className="d-flex flex-column flex-lg-row justify-content-lg-between mt-5 mt-lg-6">
+                <div>
+                  <p className="text-neutral-400 mb-3 mb-lg-4 fs-sm fs-lg-8">
+                    付款狀態：
+                    <span
+                      className={clsx(
+                        'fs-xs fs-lg-sm px-3 py-1 ms-1',
+                        order.is_paid ? 'bg-primary-100 text-primary' : 'bg-secondary-100 text-secondary',
+                      )}
+                    >
+                      {order.is_paid ? '已付款' : '未付款'}
+                    </span>
+                  </p>
+                  <p className="text-neutral-400 fs-sm fs-lg-8 mb-3 mb-lg-4">
+                    總額：
+                    <span className="noto-serif-tc fw-bold text-primary-700 ms-1">
+                      NT${order.final_total.toLocaleString()}
+                    </span>
+                  </p>
+                  <p className="text-neutral-400 fs-sm fs-lg-8">
+                    付款方式：<span className="ms-1">{order.payment}</span>
+                  </p>
+                </div>
+                <div className="order-list-btn-container w-100 mt-5 mt-lg-0">
+                  <Button
+                    as={Link}
+                    to={`/member/orders/${order.id}`}
+                    state={{ page: searchParams.get('page'), fromOrderList: true }}
+                    type="button"
+                    variant="filled-primary"
+                    shape="pill"
+                    size="lg"
+                    className="w-100"
                   >
-                    {order.is_paid ? '已付款' : '未付款'}
-                  </span>
-                </p>
-                <p className="text-neutral-400 fs-sm fs-lg-8 mb-3 mb-lg-4">
-                  總額：
-                  <span className="noto-serif-tc fw-bold text-primary-700 ms-1">
-                    NT${order.final_total.toLocaleString()}
-                  </span>
-                </p>
-                <p className="text-neutral-400 fs-sm fs-lg-8">
-                  付款方式：<span className="ms-1">{order.payment}</span>
-                </p>
-              </div>
-              <div className="order-list-btn-container w-100 mt-5 mt-lg-0">
-                <Button
-                  as={Link}
-                  to={`/member/orders/${order.id}`}
-                  state={{ page: searchParams.get('page'), fromOrderList: true }}
-                  type="button"
-                  variant="filled-primary"
-                  shape="pill"
-                  size="lg"
-                  className="w-100"
-                >
-                  訂單明細
-                </Button>
+                    訂單明細
+                  </Button>
+                </div>
               </div>
             </div>
+          ))}
+        {orders && orders.length === 0 && (
+          <div className="text-center py-10">
+            <h2 className="fs-7 noto-sans-tc text-neutral-400 text-center">尚無訂單資訊</h2>
+            <Button
+              as={Link}
+              to="/products"
+              type="button"
+              variant="filled-primary"
+              shape="pill"
+              size="lg"
+              className="mt-13"
+            >
+              前往選購商品
+            </Button>
           </div>
-        ))}
-      {orders && orders.length === 0 && (
-        <div className="text-center py-10">
-          <h2 className="fs-7 noto-sans-tc text-neutral-400 text-center">尚無訂單資訊</h2>
-          <Button
-            as={Link}
-            to="/products"
-            type="button"
-            variant="filled-primary"
-            shape="pill"
-            size="lg"
-            className="mt-13"
-          >
-            前往選購商品
-          </Button>
-        </div>
-      )}
-      <Pagination
-        currentPage={pagination.current_page || 0}
-        totalPages={pagination.total_pages || 0}
-        className="justify-content-end my-6 my-lg-10"
-        onPageChange={handlePageChange}
-      />
-    </div>
+        )}
+        <Pagination
+          currentPage={pagination.current_page || 0}
+          totalPages={pagination.total_pages || 0}
+          className="justify-content-end my-6 my-lg-10"
+          onPageChange={handlePageChange}
+        />
+      </div>
+    </>
   );
 }
 

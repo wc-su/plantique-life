@@ -7,6 +7,7 @@ import { fetchAllProducts, updateProduct } from '@/slice/product/adminProductSli
 import { formatToForm } from './helpers';
 
 import Button from '@/components/Button';
+import PageTitle from '@/components/PageTitle';
 import ProductForm from './components/ProductForm';
 
 function ProductEdit() {
@@ -73,32 +74,35 @@ function ProductEdit() {
   const showForm = isReady && !isNotFound && !!initialData;
 
   return (
-    <div className="py-13">
-      <h2 className="h3 mb-10">更新商品</h2>
-      {isError && (
-        <div className="py-8 d-flex flex-column gap-4 align-items-center">
-          <span className="material-symbols-rounded d-block fs-1 text-danger">cancel</span>
-          <h3 className="h5 text-neutral-400">取得商品資料錯誤</h3>
-          <p className="text-neutral-400">錯誤說明：{fetchingError}</p>
-          <Button as={Link} to="/admin/products" variant="filled-primary" shape="pill" size="sm">
-            回到商品一覽
-          </Button>
-        </div>
-      )}
-      {isNotFound && (
-        <div className="py-8 d-flex flex-column gap-4 align-items-center">
-          <span className="material-symbols-rounded d-block fs-1 text-danger">cancel</span>
-          <h3 className="h5 text-neutral-400">找不到此商品</h3>
-          <p className="text-neutral-400">錯誤說明：此商品可能已被刪除或 ID 不正確</p>
-          <Button as={Link} to="/admin/products" variant="filled-primary" shape="pill" size="sm">
-            回到商品一覽
-          </Button>
-        </div>
-      )}
-      {showForm && (
-        <ProductForm isEditMode={true} onSubmit={handleFormSubmit} initialData={initialData} productId={id} />
-      )}
-    </div>
+    <>
+      <PageTitle title="更新商品" />
+      <div className="py-13">
+        <h2 className="h3 mb-10">更新商品</h2>
+        {isError && (
+          <div className="py-8 d-flex flex-column gap-4 align-items-center">
+            <span className="material-symbols-rounded d-block fs-1 text-danger">cancel</span>
+            <h3 className="h5 text-neutral-400">取得商品資料錯誤</h3>
+            <p className="text-neutral-400">錯誤說明：{fetchingError}</p>
+            <Button as={Link} to="/admin/products" variant="filled-primary" shape="pill" size="sm">
+              回到商品一覽
+            </Button>
+          </div>
+        )}
+        {isNotFound && (
+          <div className="py-8 d-flex flex-column gap-4 align-items-center">
+            <span className="material-symbols-rounded d-block fs-1 text-danger">cancel</span>
+            <h3 className="h5 text-neutral-400">找不到此商品</h3>
+            <p className="text-neutral-400">錯誤說明：此商品可能已被刪除或 ID 不正確</p>
+            <Button as={Link} to="/admin/products" variant="filled-primary" shape="pill" size="sm">
+              回到商品一覽
+            </Button>
+          </div>
+        )}
+        {showForm && (
+          <ProductForm isEditMode={true} onSubmit={handleFormSubmit} initialData={initialData} productId={id} />
+        )}
+      </div>
+    </>
   );
 }
 

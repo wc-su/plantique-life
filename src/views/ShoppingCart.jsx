@@ -1,6 +1,7 @@
+import PageTitle from '@/components/PageTitle';
 import { scrollToTop } from '@/utils/scroll';
 import clsx from 'clsx';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import Nav from 'react-bootstrap/Nav';
 import Tab from 'react-bootstrap/Tab';
 import CartReview from './shopping-cart/CartReview';
@@ -24,7 +25,7 @@ const stepInfo = [
     },
   },
   {
-    title: '訂單確認',
+    title: '訂單完成',
     step: {
       name: '訂單完成',
       enName: 'Completed',
@@ -121,57 +122,55 @@ function ShoppingCart() {
     await switchStep(activeTab, targetIndex, isForward);
   };
 
-  useEffect(() => {
-    // 依目前步驟更新頁面標題
-    document.title = `${stepInfo[activeTab].title} | Plantique Life 植感生活`;
-  }, [activeTab]);
-
   return (
-    <div className="container-fluid container-lg">
-      <Tab.Container activeKey={stepInfo[activeTab].step.name}>
-        <Nav variant="pills" className="cart-nav flex-nowrap py-8 py-lg-13 w-100">
-          {stepInfo.map((info, index, array) => (
-            <Nav.Item className="col-4" key={index}>
-              <Nav.Link
-                ref={el => (navLinkRefs.current[index] = el)}
-                eventKey={info.step.name}
-                className={clsx('w-100', 'd-flex', 'flex-column', 'align-items-center', stepStates[index])}
-              >
-                <p className="cart-step d-flex justify-content-center align-items-center h6 fs-lg-4 text-neutral-700 border border-2 rounded-circle mx-auto">
-                  {index + 1}
-                </p>
-                <h3 className="fs-sm fs-lg-8 text-primary mt-2">{info.step.enName}</h3>
-                <h2 className="h6 fs-lg-3 text-neutral-700 text-nowrap mt-2">{info.step.name}</h2>
-                {array.length - 1 !== index && <div className="cart-progress"></div>}
-              </Nav.Link>
-            </Nav.Item>
-          ))}
-        </Nav>
-        <Tab.Content className="py-12 py-lg-15">
-          <Tab.Pane eventKey={stepInfo[0].step.name}>
-            <CartReview
-              productImages={{
-                productAddImg02,
-                productAddImg03,
-                productAddImg04,
-                productAddImg05,
-                productImg07,
-                productImg08,
-                productImg09,
-                productImg13,
-              }}
-              handleSwitchStep={handleSwitchStep}
-            />
-          </Tab.Pane>
-          <Tab.Pane eventKey={stepInfo[1].step.name}>
-            <CheckoutForm handleSwitchStep={handleSwitchStep} setOrderInfo={setOrderInfo} />
-          </Tab.Pane>
-          <Tab.Pane eventKey={stepInfo[2].step.name}>
-            <OrderConfirmation orderInfo={orderInfo} />
-          </Tab.Pane>
-        </Tab.Content>
-      </Tab.Container>
-    </div>
+    <>
+      <PageTitle title={stepInfo[activeTab].title} />
+      <div className="container-fluid container-lg">
+        <Tab.Container activeKey={stepInfo[activeTab].step.name}>
+          <Nav variant="pills" className="cart-nav flex-nowrap py-8 py-lg-13 w-100">
+            {stepInfo.map((info, index, array) => (
+              <Nav.Item className="col-4" key={index}>
+                <Nav.Link
+                  ref={el => (navLinkRefs.current[index] = el)}
+                  eventKey={info.step.name}
+                  className={clsx('w-100', 'd-flex', 'flex-column', 'align-items-center', stepStates[index])}
+                >
+                  <p className="cart-step d-flex justify-content-center align-items-center h6 fs-lg-4 text-neutral-700 border border-2 rounded-circle mx-auto">
+                    {index + 1}
+                  </p>
+                  <h3 className="fs-sm fs-lg-8 text-primary mt-2">{info.step.enName}</h3>
+                  <h2 className="h6 fs-lg-3 text-neutral-700 text-nowrap mt-2">{info.step.name}</h2>
+                  {array.length - 1 !== index && <div className="cart-progress"></div>}
+                </Nav.Link>
+              </Nav.Item>
+            ))}
+          </Nav>
+          <Tab.Content className="py-12 py-lg-15">
+            <Tab.Pane eventKey={stepInfo[0].step.name}>
+              <CartReview
+                productImages={{
+                  productAddImg02,
+                  productAddImg03,
+                  productAddImg04,
+                  productAddImg05,
+                  productImg07,
+                  productImg08,
+                  productImg09,
+                  productImg13,
+                }}
+                handleSwitchStep={handleSwitchStep}
+              />
+            </Tab.Pane>
+            <Tab.Pane eventKey={stepInfo[1].step.name}>
+              <CheckoutForm handleSwitchStep={handleSwitchStep} setOrderInfo={setOrderInfo} />
+            </Tab.Pane>
+            <Tab.Pane eventKey={stepInfo[2].step.name}>
+              <OrderConfirmation orderInfo={orderInfo} />
+            </Tab.Pane>
+          </Tab.Content>
+        </Tab.Container>
+      </div>
+    </>
   );
 }
 

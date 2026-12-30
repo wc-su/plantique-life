@@ -75,14 +75,9 @@ export default function Footer() {
                 <p className="text-primary-200 mb-4 mb-lg-6">Product</p>
                 <ul className="list-unstyled">
                   <li className="mb-1 mb-lg-2">
-                    <a className="link-white site-map-link" href="#">
-                      植感精選
-                    </a>
-                  </li>
-                  <li className="mb-1 mb-lg-2">
-                    <a className="link-white site-map-link" href="product-list.html">
-                      所有商品
-                    </a>
+                    <Link className="link-white site-map-link" to="/products">
+                      植感商品
+                    </Link>
                   </li>
                   <li>
                     <a className="link-white site-map-link" href="#">

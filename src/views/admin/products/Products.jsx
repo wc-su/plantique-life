@@ -7,6 +7,7 @@ import { Link, useSearchParams } from 'react-router';
 import { deleteProduct, fetchProducts } from '@/slice/product/adminProductSlice';
 
 import Button from '@/components/Button';
+import PageTitle from '@/components/PageTitle';
 import Pagination from '@/components/Pagination';
 import ProductRow from './components/ProductRow';
 
@@ -126,6 +127,7 @@ function Products() {
 
   return (
     <>
+      <PageTitle title="產品概覽" />
       <div className="py-13">
         <h2 className="h3 mb-4">產品概覽</h2>
         <Button

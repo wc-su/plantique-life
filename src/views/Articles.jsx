@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router';
 import Button from '../components/Button';
+import PageTitle from '../components/PageTitle';
 
 const ArticleCard = ({ article }) => (
   <div className="col-lg-4 column-item">
@@ -79,6 +80,7 @@ function Articles() {
 
   return (
     <>
+      <PageTitle title="植藝專欄" />
       {/*life section start*/}
       <section className="life-section">
         <div className="container">

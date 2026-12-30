@@ -7,6 +7,7 @@ import Modal from 'react-bootstrap/Modal';
 import toast from 'react-hot-toast';
 import { useDispatch, useSelector } from 'react-redux';
 import Button from '../../../components/Button';
+import PageTitle from '../../../components/PageTitle';
 import Pagination from '../../../components/Pagination';
 import { deleteCoupon, fetchCoupons, updateCoupon } from '../../../slice/coupon/adminCouponSlice';
 
@@ -56,6 +57,7 @@ function Coupons() {
 
   return (
     <>
+      <PageTitle title="優惠券管理" />
       <div className="py-13">
         <h2 className="h3 mb-4">優惠券管理</h2>
         <Button
