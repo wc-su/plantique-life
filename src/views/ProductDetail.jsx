@@ -277,6 +277,7 @@ export default function ProductDetail() {
                   </div>
                   {/* 介紹圖片 1（電腦版） */}
                   <img
+                    loading="lazy"
                     width={1024}
                     height={1024}
                     className="d-lg-block d-none col-lg-6"
@@ -287,6 +288,7 @@ export default function ProductDetail() {
               </div>
               {/* 介紹圖片 1（手機板） */}
               <img
+                loading="lazy"
                 width={1024}
                 height={1024}
                 className="d-block d-lg-none mb-6 w-100"
@@ -321,6 +323,7 @@ export default function ProductDetail() {
               {introImageUrl2 && (
                 <div className="custom-container-lg">
                   <img
+                    loading="lazy"
                     width={1024}
                     height={1024}
                     className="d-block w-100"

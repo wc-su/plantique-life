@@ -75,6 +75,7 @@ function About() {
         <div className="row">
           <div className="col-lg-5 ms-lg-auto">
             <img
+              loading="lazy"
               width={526}
               height={749}
               src={imgAbout02}
@@ -124,6 +125,7 @@ function About() {
           </div>
           <div className="col-lg-6 ms-lg-auto">
             <img
+              loading="lazy"
               width={636}
               height={700}
               src={imgAbout03}
@@ -134,6 +136,7 @@ function About() {
         </div>
       </section>
       <img
+        loading="lazy"
         width={636}
         height={700}
         src={imgAbout03}

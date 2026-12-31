@@ -13,6 +13,7 @@ const ArticleCard = ({ article }) => (
   <div className="col-lg-4 column-item">
     <div className="card flex-lg-row d-lg-flex flex-lg-column border-0 rounded-0">
       <img
+        loading="lazy"
         width={800}
         height={800}
         src={article.image}

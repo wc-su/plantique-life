@@ -275,7 +275,12 @@ export default function Home() {
                         <div className="category-row">
                           <div className="category-col-9 col-lg">
                             <div className="overflow-hidden">
-                              <img src={item.image} alt={item.title} className="category-card-img object-fit-cover" />
+                              <img
+                                loading="lazy"
+                                src={item.image}
+                                alt={item.title}
+                                className="category-card-img object-fit-cover"
+                              />
                             </div>
                           </div>
                           <div className="category-col-3 d-flex d-lg-none justify-content-center">
@@ -464,6 +469,7 @@ export default function Home() {
                     <li key={article.id} className="col-lg-6 column-item">
                       <div className="card flex-lg-row border-0 rounded-0">
                         <img
+                          loading="lazy"
                           width={800}
                           height={800}
                           src={article.image}

@@ -84,6 +84,7 @@ export default function ArticleDetail() {
           <div className="row gy-3 gy-lg-0 mt-6 mt-lg-12">
             <div className="col-lg-6">
               <img
+                loading="lazy"
                 className="w-100 column-detail-img-h200 column-detail-img-lg-h600 object-fit-cover"
                 src={articleImg11}
                 alt="column_11"
@@ -91,6 +92,7 @@ export default function ArticleDetail() {
             </div>
             <div className="col-lg-6">
               <img
+                loading="lazy"
                 className="w-100 column-detail-img-h200 column-detail-img-lg-h600 object-fit-cover"
                 src={articleImg12}
                 alt="column_12"
@@ -104,6 +106,7 @@ export default function ArticleDetail() {
             換句話說，它寧可「乾一點」，也不要「濕太久」。多肉的根系喜歡空氣流通、怕悶熱潮濕，一旦長期泡在濕土裡，根部就容易腐爛。
           </p>
           <img
+            loading="lazy"
             className="w-100 column-detail-img-h200 column-detail-img-lg-h730 object-fit-cover mt-6 mt-lg-12"
             src={articleImg13}
             alt="column_13"
@@ -120,6 +123,7 @@ export default function ArticleDetail() {
           <div className="row gy-3 gy-lg-0 mt-6 mt-lg-12">
             <div className="col-lg-6">
               <img
+                loading="lazy"
                 className="w-100 column-detail-img-h200 column-detail-img-lg-h600 object-fit-cover"
                 src={articleImg14}
                 alt="column_14"
@@ -127,6 +131,7 @@ export default function ArticleDetail() {
             </div>
             <div className="col-lg-6">
               <img
+                loading="lazy"
                 className="w-100 column-detail-img-h200 column-detail-img-lg-h600 object-fit-cover"
                 src={articleImg15}
                 alt="column_15"
