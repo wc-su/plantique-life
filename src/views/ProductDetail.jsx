@@ -1,4 +1,4 @@
-import { Navigation, Pagination, Thumbs } from 'swiper/modules';
+import { Navigation, Pagination, Scrollbar, Thumbs } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
 
 import Button from '@/components/Button';
@@ -108,7 +108,7 @@ export default function ProductDetail() {
                 <Swiper
                   className="product-swiper-container"
                   modules={[Navigation, Thumbs, Pagination]}
-                  thumbs={{ swiper: thumbSwiper }}
+                  thumbs={{ swiper: thumbSwiper, autoScrollOffset: 1 }}
                   loop={displayImagesUrl.length > 1}
                   spaceBetween={16}
                   pagination={{
@@ -127,14 +127,11 @@ export default function ProductDetail() {
 
                 <Swiper
                   className="thumb-swiper d-none d-lg-flex pt-6"
-                  modules={Pagination}
+                  modules={[Scrollbar]}
                   onSwiper={setThumbSwiper}
                   spaceBetween={16}
                   slidesPerView={4}
-                  pagination={{
-                    el: '.swiper-pagination',
-                    clickable: true,
-                  }}
+                  scrollbar={{ draggable: true, snapOnRelease: true }}
                 >
                   {hasImagesToDisplay &&
                     displayImagesUrl.map((url, idx) => (
