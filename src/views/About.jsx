@@ -80,7 +80,7 @@ function About() {
               height={749}
               src={imgAbout02}
               className="img-fluid about-max-width-260px about-max-width-lg-none w-lg-100 d-block mx-auto"
-              alt="綠葉植物特寫"
+              alt=""
             />
           </div>
           <div className="col-lg-6 align-content-lg-end">
@@ -130,7 +130,7 @@ function About() {
               height={700}
               src={imgAbout03}
               className="img-fluid d-none d-lg-block mx-auto"
-              alt="白色盆器中的多肉植物"
+              alt=""
             />
           </div>
         </div>
@@ -141,7 +141,7 @@ function About() {
         height={700}
         src={imgAbout03}
         className="img-fluid d-block d-lg-none mt-12 mx-auto"
-        alt="白色盆器中的多肉植物"
+        alt=""
       />
     </>
   );
