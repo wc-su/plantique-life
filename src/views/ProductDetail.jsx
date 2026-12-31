@@ -276,11 +276,23 @@ export default function ProductDetail() {
                     </div>
                   </div>
                   {/* 介紹圖片 1（電腦版） */}
-                  <img className="d-lg-block d-none col-lg-6" src={introImageUrl1} alt={`${product.title}_介紹圖片1`} />
+                  <img
+                    width={1024}
+                    height={1024}
+                    className="d-lg-block d-none col-lg-6"
+                    src={introImageUrl1}
+                    alt={`${product.title}_介紹圖片1`}
+                  />
                 </div>
               </div>
               {/* 介紹圖片 1（手機板） */}
-              <img className="d-block d-lg-none mb-6 w-100" src={introImageUrl1} alt={`${product.title}_介紹圖片1`} />
+              <img
+                width={1024}
+                height={1024}
+                className="d-block d-lg-none mb-6 w-100"
+                src={introImageUrl1}
+                alt={`${product.title}_介紹圖片1`}
+              />
               {/* 內容物介紹區塊 */}
               {showBundleSection && (
                 <>
@@ -308,7 +320,13 @@ export default function ProductDetail() {
               {/* 介紹圖片 2 */}
               {introImageUrl2 && (
                 <div className="custom-container-lg">
-                  <img className="d-block w-100" src={introImageUrl2} alt={`${product.title}_介紹圖片2`} />
+                  <img
+                    width={1024}
+                    height={1024}
+                    className="d-block w-100"
+                    src={introImageUrl2}
+                    alt={`${product.title}_介紹圖片2`}
+                  />
                 </div>
               )}
             </Tab.Pane>

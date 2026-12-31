@@ -464,6 +464,8 @@ export default function Home() {
                     <li key={article.id} className="col-lg-6 column-item">
                       <div className="card flex-lg-row border-0 rounded-0">
                         <img
+                          width={800}
+                          height={800}
                           src={article.image}
                           className="card-img-top object-fit-cover rounded-0 me-3 me-lg-4"
                           alt={article.title}
