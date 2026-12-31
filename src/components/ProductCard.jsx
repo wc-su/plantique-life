@@ -34,6 +34,7 @@ export default function ProductCard({ id, title, imageUrl, alt, tag, originPrice
     <div className={clsx('card rounded-0 border-0 product-card', props.className)} {...props}>
       <div className="position-relative overflow-hidden product-card-img-height">
         <img
+          loading="lazy"
           src={imageUrl}
           className="card-img-top rounded-0 h-100 w-100 object-fit-cover product-card-img"
           alt={alt || ''}

@@ -1,14 +1,14 @@
 import headingDecorationSm from 'assets/images/index/heading-decoration-sm.svg';
 import headingDecoration from 'assets/images/index/heading-decoration.svg';
 import textLg from 'assets/images/index/img_banner_text02_lg.svg';
-import categoryImg1 from 'assets/images/index/img_category_01.png';
-import categoryImg2 from 'assets/images/index/img_category_02.png';
-import categoryImg3 from 'assets/images/index/img_category_03.png';
-import categoryImg4 from 'assets/images/index/img_category_04.png';
+import categoryImg1 from 'assets/images/index/img_category_01.webp';
+import categoryImg2 from 'assets/images/index/img_category_02.webp';
+import categoryImg3 from 'assets/images/index/img_category_03.webp';
+import categoryImg4 from 'assets/images/index/img_category_04.webp';
 import titleLg from 'assets/images/index/img_title_lg.svg';
-import newsImg1 from 'assets/images/news/img_news_01.png';
-import newsImg2 from 'assets/images/news/img_news_02.png';
-import newsImg3 from 'assets/images/news/img_news_03.png';
+import newsImg1 from 'assets/images/news/img_news_01.webp';
+import newsImg2 from 'assets/images/news/img_news_02.webp';
+import newsImg3 from 'assets/images/news/img_news_03.webp';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Spinner } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
@@ -275,7 +275,12 @@ export default function Home() {
                         <div className="category-row">
                           <div className="category-col-9 col-lg">
                             <div className="overflow-hidden">
-                              <img src={item.image} alt={item.title} className="category-card-img object-fit-cover" />
+                              <img
+                                loading="lazy"
+                                src={item.image}
+                                alt={item.title}
+                                className="category-card-img object-fit-cover"
+                              />
                             </div>
                           </div>
                           <div className="category-col-3 d-flex d-lg-none justify-content-center">
@@ -464,6 +469,9 @@ export default function Home() {
                     <li key={article.id} className="col-lg-6 column-item">
                       <div className="card flex-lg-row border-0 rounded-0">
                         <img
+                          loading="lazy"
+                          width={800}
+                          height={800}
                           src={article.image}
                           className="card-img-top object-fit-cover rounded-0 me-3 me-lg-4"
                           alt={article.title}

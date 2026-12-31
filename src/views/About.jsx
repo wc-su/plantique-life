@@ -1,6 +1,6 @@
 import illusPlant from 'assets/images/about/illus_plant.svg';
-import imgAbout02 from 'assets/images/about/img_about_02.png';
-import imgAbout03 from 'assets/images/about/img_about_03.png';
+import imgAbout02 from 'assets/images/about/img_about_02.webp';
+import imgAbout03 from 'assets/images/about/img_about_03.webp';
 import headingDecorationSm from 'assets/images/index/heading-decoration-sm.svg';
 import headingDecoration from 'assets/images/index/heading-decoration.svg';
 import imgTitle from 'assets/images/index/img_title_lg.svg';
@@ -75,9 +75,12 @@ function About() {
         <div className="row">
           <div className="col-lg-5 ms-lg-auto">
             <img
+              loading="lazy"
+              width={526}
+              height={749}
               src={imgAbout02}
               className="img-fluid about-max-width-260px about-max-width-lg-none w-lg-100 d-block mx-auto"
-              alt="綠葉植物特寫"
+              alt=""
             />
           </div>
           <div className="col-lg-6 align-content-lg-end">
@@ -121,11 +124,25 @@ function About() {
             </div>
           </div>
           <div className="col-lg-6 ms-lg-auto">
-            <img src={imgAbout03} className="img-fluid d-none d-lg-block mx-auto" alt="白色盆器中的多肉植物" />
+            <img
+              loading="lazy"
+              width={636}
+              height={700}
+              src={imgAbout03}
+              className="img-fluid d-none d-lg-block mx-auto"
+              alt=""
+            />
           </div>
         </div>
       </section>
-      <img src={imgAbout03} className="img-fluid d-block d-lg-none mt-12 mx-auto" alt="白色盆器中的多肉植物" />
+      <img
+        loading="lazy"
+        width={636}
+        height={700}
+        src={imgAbout03}
+        className="img-fluid d-block d-lg-none mt-12 mx-auto"
+        alt=""
+      />
     </>
   );
 }

@@ -34,14 +34,14 @@ const stepInfo = [
 ];
 
 // 之後由資料庫資料取得
-import productImg07 from 'assets/images/products/img_product_07.png';
-import productImg08 from 'assets/images/products/img_product_08.png';
-import productImg09 from 'assets/images/products/img_product_09.png';
-import productImg13 from 'assets/images/products/img_product_13.png';
-import productAddImg02 from 'assets/images/products/img_product_add_02.png';
-import productAddImg03 from 'assets/images/products/img_product_add_03.png';
-import productAddImg04 from 'assets/images/products/img_product_add_04.png';
-import productAddImg05 from 'assets/images/products/img_product_add_05.png';
+import productImg07 from 'assets/images/products/img_product_07.webp';
+import productImg08 from 'assets/images/products/img_product_08.webp';
+import productImg09 from 'assets/images/products/img_product_09.webp';
+import productImg13 from 'assets/images/products/img_product_13.webp';
+import productAddImg02 from 'assets/images/products/img_product_add_02.webp';
+import productAddImg03 from 'assets/images/products/img_product_add_03.webp';
+import productAddImg04 from 'assets/images/products/img_product_add_04.webp';
+import productAddImg05 from 'assets/images/products/img_product_add_05.webp';
 
 function ShoppingCart() {
   // 目前的 step 索引

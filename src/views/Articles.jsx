@@ -12,7 +12,14 @@ import PageTitle from '../components/PageTitle';
 const ArticleCard = ({ article }) => (
   <div className="col-lg-4 column-item">
     <div className="card flex-lg-row d-lg-flex flex-lg-column border-0 rounded-0">
-      <img src={article.image} className="articaleCard-img-top object-fit-cover" alt={article.title} />
+      <img
+        loading="lazy"
+        width={800}
+        height={800}
+        src={article.image}
+        className="articaleCard-img-top object-fit-cover"
+        alt={article.title}
+      />
       <div className="card-body d-flex flex-column p-0 pt-3 pt-lg-0 mt-lg-3 gap-2 gap-lg-3">
         <h4 className="card-title fs-7 fs-lg-6 text-neutral-700 m-0">{article.title}</h4>
         <div className="d-flex flex-wrap gap-1">

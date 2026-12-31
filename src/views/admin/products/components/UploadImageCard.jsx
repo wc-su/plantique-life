@@ -9,7 +9,7 @@ import { IMAGE_UPLOAD_REMIND_MESSAGE } from '../constants';
 
 import Button from '@/components/Button';
 
-import productImgDefault from 'assets/images/products/img_product_default.jpg';
+import productImgDefault from 'assets/images/products/img_product_default.webp';
 
 function UploadImageCard({ fileFieldName, urlFieldName, fileFieldId, urlFieldId, className }) {
   // --- React Hook Form ---

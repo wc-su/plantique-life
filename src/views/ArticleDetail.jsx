@@ -1,14 +1,14 @@
-import articleImg7 from 'assets/images/articles/img_column_07.png';
-import articleImg11 from 'assets/images/articles/img_column_11.png';
-import articleImg12 from 'assets/images/articles/img_column_12.png';
-import articleImg13 from 'assets/images/articles/img_column_13.png';
-import articleImg14 from 'assets/images/articles/img_column_14.png';
-import articleImg15 from 'assets/images/articles/img_column_15.png';
+import articleImg7 from 'assets/images/articles/img_column_07.webp';
+import articleImg11 from 'assets/images/articles/img_column_11.webp';
+import articleImg12 from 'assets/images/articles/img_column_12.webp';
+import articleImg13 from 'assets/images/articles/img_column_13.webp';
+import articleImg14 from 'assets/images/articles/img_column_14.webp';
+import articleImg15 from 'assets/images/articles/img_column_15.webp';
 import headingDecorationSm from 'assets/images/index/heading-decoration-sm.svg';
-import productImg7 from 'assets/images/products/img_product_07.png';
-import productImg8 from 'assets/images/products/img_product_08.png';
-import productImg9 from 'assets/images/products/img_product_09.png';
-import productImg13 from 'assets/images/products/img_product_13.png';
+import productImg7 from 'assets/images/products/img_product_07.webp';
+import productImg8 from 'assets/images/products/img_product_08.webp';
+import productImg9 from 'assets/images/products/img_product_09.webp';
+import productImg13 from 'assets/images/products/img_product_13.webp';
 
 import Breadcrumb from '../components/Breadcrumb';
 import Button from '../components/Button';
@@ -84,6 +84,7 @@ export default function ArticleDetail() {
           <div className="row gy-3 gy-lg-0 mt-6 mt-lg-12">
             <div className="col-lg-6">
               <img
+                loading="lazy"
                 className="w-100 column-detail-img-h200 column-detail-img-lg-h600 object-fit-cover"
                 src={articleImg11}
                 alt="column_11"
@@ -91,6 +92,7 @@ export default function ArticleDetail() {
             </div>
             <div className="col-lg-6">
               <img
+                loading="lazy"
                 className="w-100 column-detail-img-h200 column-detail-img-lg-h600 object-fit-cover"
                 src={articleImg12}
                 alt="column_12"
@@ -104,6 +106,7 @@ export default function ArticleDetail() {
             換句話說，它寧可「乾一點」，也不要「濕太久」。多肉的根系喜歡空氣流通、怕悶熱潮濕，一旦長期泡在濕土裡，根部就容易腐爛。
           </p>
           <img
+            loading="lazy"
             className="w-100 column-detail-img-h200 column-detail-img-lg-h730 object-fit-cover mt-6 mt-lg-12"
             src={articleImg13}
             alt="column_13"
@@ -120,6 +123,7 @@ export default function ArticleDetail() {
           <div className="row gy-3 gy-lg-0 mt-6 mt-lg-12">
             <div className="col-lg-6">
               <img
+                loading="lazy"
                 className="w-100 column-detail-img-h200 column-detail-img-lg-h600 object-fit-cover"
                 src={articleImg14}
                 alt="column_14"
@@ -127,6 +131,7 @@ export default function ArticleDetail() {
             </div>
             <div className="col-lg-6">
               <img
+                loading="lazy"
                 className="w-100 column-detail-img-h200 column-detail-img-lg-h600 object-fit-cover"
                 src={articleImg15}
                 alt="column_15"
